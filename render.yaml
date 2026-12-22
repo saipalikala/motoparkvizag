@@ -1,0 +1,76 @@
+# Render Blueprint for MotoPark backend
+# Docs: https://render.com/docs/blueprint-spec
+#
+# How to use:
+#   1. Push this file to GitHub (branch: chore/render-blueprint, then merge to main).
+#   2. Render Dashboard → New → Blueprint → pick the saipalikala/motoparkvizag repo.
+#   3. Render reads this file and pre-fills everything below.
+#   4. Fill in the SECRET env vars (marked `sync: false`) in the Render UI — their
+#      values are NOT in git. Copy them from your old Railway project's variables.
+#   5. Deploy. Health check hits /api/health; first boot logs "Server running on port".
+#
+# After it is live:
+#   - Vercel (motopark-v2): set VITE_API_BASE_URL = https://<this-service>.onrender.com/api
+#     then REDEPLOY the frontend (Vite bakes env vars at build time).
+#   - MongoDB Atlas → Network Access → allow 0.0.0.0/0 (Render egress IP is dynamic).
+#   - Keep-warm (free tier sleeps after 15 min idle): cron-job.org → GET
+#     https://<this-service>.onrender.com/api/health every 10 minutes.
+#   - Razorpay (only if demoing payments): point the webhook at
+#     https://<this-service>.onrender.com/api/webhooks/razorpay
+
+services:
+  - type: web
+    name: motopark-backend
+    runtime: node
+    region: singapore          # closest Render region to India
+    plan: free
+    rootDir: backend           # the Express app lives in /backend
+    buildCommand: npm install
+    startCommand: npm start     # → node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # ── Non-secret config (safe to commit) ──
+      - key: NODE_ENV
+        value: production
+      - key: AI_PROVIDER
+        value: gemini
+      - key: AI_VECTOR_INDEX
+        value: product_vector_index
+      - key: AI_MAX_ITERATIONS
+        value: "5"
+      - key: AI_RETURN_WINDOW_DAYS
+        value: "7"
+      - key: APP_VERSION
+        value: "1.0.0"
+
+      # ── Secrets: set these in the Render dashboard, NOT in git ──
+      # (sync: false tells Render to prompt for them instead of reading a value here)
+      - key: MONGO_URI               # mongodb+srv://...@cluster0.2hgw1zn.mongodb.net/motopark?...
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH     # bcrypt hash, NOT the raw password
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: FROM_EMAIL              # e.g. otp@motoparkvizag.in (verified Resend domain)
+        sync: false
+      - key: GOOGLE_CLIENT_ID        # must match frontend VITE_GOOGLE_CLIENT_ID
+        sync: false
+      - key: RAZORPAY_KEY_ID         # must match frontend VITE_RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET # separate from RAZORPAY_KEY_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
