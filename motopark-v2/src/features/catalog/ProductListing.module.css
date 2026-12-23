@@ -1,87 +1,176 @@
-/* ══════════════════════════════════════════════════════════
-   ProductListing.module.css
-   Filtered catalogue layout: sidebar filters + results grid.
-   Tokens only — no raw hex outside the token system.
-   Mobile-first. Desktop sidebar behaviour preserved exactly.
+/* ProductListing — Dribbble Command Ribbon & Capsule Filter Catalog */
 
-   Note: the filter panel itself is the shared <FilterPanel> component
-   (components/commerce/FilterPanel.module.css) — this file only owns the
-   page header, the results toolbar/pager, the backdrop, and the wrapper
-   that turns FilterPanel into a mobile bottom sheet vs. a desktop sidebar.
-   ══════════════════════════════════════════════════════════ */
-
-/* ── Page header ─────────────────────────────────────────── */
-.head {
-  margin-bottom: var(--block-gap);
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
 }
-.eyebrow {
-  font-size: var(--text-body-sm);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+
+.breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
   color: var(--accent);
-  margin-bottom: var(--space-2);
 }
+
+.crumbCurrent {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.headText {
+  min-width: 0;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
 .title {
-  font-size: var(--text-h1);
-  margin-bottom: var(--space-2);
+  font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
 }
+
 .count {
   font-size: var(--text-body-sm);
   color: var(--text-secondary);
 }
 
-/* ── Layout grid ─────────────────────────────────────────── */
+.results {
+  min-width: 0;
+}
+
+.sort {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sortLabel {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.sort select,
+.mobileSort select {
+  height: 38px;
+  padding: 0 14px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+/* ── Quick Command Ribbon ─────────────────────────────── */
+.commandBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.commandBar::-webkit-scrollbar {
+  display: none;
+}
+
+.cmdPill {
+  flex-shrink: 0;
+  height: 34px;
+  padding-inline: 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.cmdPill:hover {
+  border-color: var(--bg-navy);
+  color: var(--text-primary);
+}
+
+.cmdPillActive {
+  background: var(--bg-navy);
+  border-color: var(--bg-navy);
+  color: var(--text-on-navy);
+}
+
+/* ── Layout & Grid ────────────────────────────────────── */
 .layout {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-6);
 }
 
-/* ── Toolbar (filter toggle + sort) ──────────────────────── */
-.toolbar {
+.mobileToolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-bottom: var(--block-gap);
-}
-.filterToggle {
-  position: relative;
-}
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--accent);
-}
-.sort {
-  margin-left: auto;
-}
-.sort select {
-  height: 40px;
-  padding-inline: var(--space-3);
-  background: var(--bg-surface);
-  border: 1px solid var(--input-border);
-  border-radius: var(--input-radius);
-  color: var(--text-primary);
-  cursor: pointer;
+  margin-bottom: var(--space-4);
 }
 
-/* ── Backdrop ────────────────────────────────────────────── */
+.filterToggle {
+  gap: 8px;
+}
+
+.badgeCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-crest);
+  color: var(--text-on-accent);
+  font-size: 0.6875rem;
+  font-weight: 800;
+}
+
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-drawer) - 1);
   background: var(--overlay);
-  animation: backdropIn var(--dur-base) var(--ease-out) both;
-}
-@keyframes backdropIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
 }
 
-/* ── Empty state ─────────────────────────────────────────── */
 .empty {
   display: flex;
   flex-direction: column;
@@ -90,11 +179,11 @@
   padding: var(--space-16) var(--space-4);
   text-align: center;
   color: var(--text-secondary);
-  border: 1px dashed var(--border-default);
-  border-radius: var(--card-radius);
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
 }
 
-/* ── Pager ───────────────────────────────────────────────── */
 .pager {
   display: flex;
   align-items: center;
@@ -102,17 +191,13 @@
   gap: var(--space-4);
   margin-top: var(--space-10);
 }
+
 .pageInfo {
   font-size: var(--text-body-sm);
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
-/* ══════════════════════════════════════════════════════════
-   FILTER WRAPPER — mobile bottom sheet (< 900px) / desktop
-   sticky sidebar (>= 900px). The single source of truth for
-   this behaviour (a duplicate, out-of-sync copy targeting a
-   never-rendered `.filters` container was removed here).
-   ══════════════════════════════════════════════════════════ */
 .filtersWrapper {
   display: block;
 }
@@ -121,8 +206,8 @@
   .filtersWrapper {
     position: fixed;
     inset: auto 0 0 0;
-    z-index: 1000;
-    max-height: 85vh;
+    z-index: var(--z-drawer);
+    max-height: 86vh;
     overflow-y: auto;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     transform: translateY(100%);
@@ -140,24 +225,25 @@
 }
 
 @media (min-width: 900px) {
+  .sort {
+    display: inline-flex;
+  }
+
+  .mobileToolbar {
+    display: none;
+  }
+
   .layout {
-    grid-template-columns: 290px 1fr;
-    gap: var(--space-8);
+    grid-template-columns: 268px 1fr;
+    gap: var(--space-7);
     align-items: start;
   }
 
   .filtersWrapper {
     position: sticky;
-    top: 100px;
+    top: calc(var(--nav-height) + var(--space-4));
   }
 
-  /* Hide mobile-only elements */
-  .filterToggle {
-    display: none;
-  }
-  .toolbar {
-    justify-content: flex-end;
-  }
   .backdrop {
     display: none;
   }

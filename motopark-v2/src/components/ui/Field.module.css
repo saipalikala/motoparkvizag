@@ -1,88 +1,62 @@
-/* Field — DS primitive. Tokens only (docs/11 §8.1).
-
-   Reconciles three drifted implementations that previously lived in
-   CheckoutPage / AuthPage / AccountPage module CSS:
-     padding   3/4 vs 4 vs 3        -> --space-3 block, --space-4 inline
-     sizing    min-height vs height -> min-height, so textareas can grow
-     focus     offset 1px + border  -> kept (the more deliberate of the two);
-               vs the global 2px       uses --input-border-focus, which was
-                                       defined in tokens.css and used nowhere
-     disabled  only account had it  -> kept
-*/
+/* Field — Dribbble Alabaster & Flame-Focus Form Input */
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
   margin-bottom: var(--space-4);
 }
 
 .label {
-  font-size: var(--text-body-sm);
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--text-primary);
-}
-
-.hint {
-  font-size: var(--text-caption);
-  color: var(--text-secondary);
-  margin-top: calc(var(--space-1) * -1);
 }
 
 .control {
   width: 100%;
-  min-height: var(--input-height); /* 48px — DS §12 touch target */
-  padding: var(--space-3) var(--space-4);
-  font: inherit;
-  font-size: var(--text-body); /* 16px floor: prevents iOS zoom-on-focus */
+  min-height: var(--input-height);
+  padding: 10px 14px;
   background: var(--bg-surface);
-  border: 1px solid var(--input-border);
+  border: 1.5px solid var(--border-default);
   border-radius: var(--input-radius);
   color: var(--text-primary);
+  font-size: var(--text-body-sm);
+  font-weight: 500;
   transition:
     border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
 }
 
-/* textarea is the only control that should grow */
-textarea.control {
-  resize: vertical;
-}
-
 .control::placeholder {
-  color: var(--text-secondary);
-  opacity: 0.75;
+  color: var(--text-tertiary);
 }
 
-.control:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
-  border-color: var(--input-border-focus);
+.control:focus {
+  outline: none;
+  border-color: var(--bg-navy);
+  box-shadow: 0 0 0 3px rgb(224 72 32 / 0.14);
 }
 
 .control:disabled {
-  color: var(--text-secondary);
   background: var(--bg-surface-warm);
+  color: var(--text-secondary);
   cursor: not-allowed;
 }
 
-/* Error state. Border carries it visually; aria-invalid carries it
-   programmatically. Colour is never the only signal — the message is always
-   rendered alongside (DS §12). */
 .invalid {
-  border-color: var(--danger);
-}
-.invalid:focus-visible {
   border-color: var(--danger);
 }
 
 .error {
   font-size: var(--text-caption);
+  font-weight: 600;
   color: var(--danger);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .control {
-    transition: none;
-  }
+.hint {
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
 }

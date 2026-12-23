@@ -1,13 +1,18 @@
-/* Shop-by-bike — single card module. Tokens only. */
+/* ShopByBike — Elevated Crest Fitment Banner */
+
+.wrap {
+  position: relative;
+}
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--block-gap);
-  padding: clamp(var(--space-6), 4vw, var(--space-10));
+  gap: var(--space-5);
+  padding: clamp(var(--space-5), 4vw, var(--space-8));
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
 }
 
 .copy {
@@ -15,29 +20,34 @@
   align-items: flex-start;
   gap: var(--space-4);
 }
+
 .iconWrap {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-full);
-  background: var(--accent-soft);
-  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--bg-navy);
+  color: var(--mp-amber-400);
+  box-shadow: 0 0 0 4px var(--mp-peach-100);
 }
+
 .eyebrow {
-  font-size: var(--text-body-sm);
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   color: var(--accent);
-  margin-bottom: var(--space-1);
+  margin-bottom: 4px;
 }
+
 .title {
   font-size: var(--text-h3);
-  margin-bottom: var(--space-2);
+  text-transform: uppercase;
+  margin-bottom: 4px;
 }
+
 .sub {
   font-size: var(--text-body-sm);
   color: var(--text-secondary);
@@ -49,22 +59,19 @@
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
 .select {
-  flex: 1 1 240px;
+  flex: 1 1 210px;
   height: var(--input-height);
   padding-inline: var(--space-4);
   background: var(--bg-page);
-  border: 1px solid var(--input-border);
-  border-radius: var(--input-radius);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-full);
   color: var(--text-primary);
+  font-weight: 600;
   cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-out);
-}
-.select:hover {
-  border-color: var(--border-strong);
 }
 
-/* Desktop: copy left, form right on one row */
 @media (min-width: 768px) {
   .card {
     flex-direction: row;
@@ -76,8 +83,7 @@
     flex-shrink: 0;
     flex-wrap: nowrap;
   }
-  /* Two selects + button share the row once a make with models is chosen. */
   .select {
-    flex-basis: 200px;
+    flex-basis: 190px;
   }
 }

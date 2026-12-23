@@ -96,30 +96,6 @@ export default function StoryBandCinematic({
   const contentRef = useRef(null);
   const disciplineRefs = useRef([]);
 
-  // eslint-disable-next-line no-console -- TEMP DEBUG, remove after diagnosis
-  console.log('[SCROLL-DEBUG] StoryBandCinematic render: active =', active, ' reducedMotion =', reducedMotion, ' -> useScrollSequence enabled =', active && !reducedMotion);
-
-  // TEMP DEBUG — remove after diagnosis. Once, when active, dump the actual
-  // measured geometry of the trigger/sticky elements so "is the track really
-  // 400vh and is it really sticky" is a measured fact, not an assumption.
-  useEffect(() => {
-    if (!active) return;
-    const el = trackRef.current;
-    if (!el) return;
-    const sticky = el.firstElementChild;
-    // eslint-disable-next-line no-console -- TEMP DEBUG, remove after diagnosis
-    console.log('[SCROLL-DEBUG] geometry check:', {
-      trackTagName: el.tagName,
-      trackClassName: el.className,
-      trackOffsetHeight: el.offsetHeight,
-      trackComputedHeight: getComputedStyle(el).height,
-      stickyClassName: sticky?.className,
-      stickyComputedPosition: sticky ? getComputedStyle(sticky).position : null,
-      stickyOffsetHeight: sticky?.offsetHeight,
-      viewportHeight: window.innerHeight,
-    });
-  }, [active]);
-
   // ── Force autoplay imperatively ────────────────────────────────────────────
   // The `autoPlay`/`muted` JSX attributes are not reliable on their own: React
   // can attach them a tick after the browser's autoplay-eligibility check has
@@ -177,8 +153,6 @@ export default function StoryBandCinematic({
     const revealT = localT(p, 0, revealEnd);
     const scale = lerp(MASK_SCALE.from, MASK_SCALE.to, revealT);
     maskText.style.transform = `scale(${scale})`;
-    // eslint-disable-next-line no-console -- TEMP DEBUG, remove after diagnosis
-    console.log(`[SCROLL-DEBUG] handleProgress: p=${p.toFixed(4)} scale=${scale.toFixed(2)} scrollY=${window.scrollY}`);
 
     // ── Overlay: opaque navy (with the mask cutout) through the reveal, then
     //    fades away entirely so the finale is clean, unmasked video ────────

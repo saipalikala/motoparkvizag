@@ -1,59 +1,78 @@
-/* HeroCarouselPagination.module.css — Luxury floating glass pagination. */
+/* HeroCarouselPagination — Dribbble Dusk Glass Telemetry Bar */
 
 .dots {
   position: absolute;
-  left: 0;
-  right: 0;
-  /* Safe-area aware positioning */
-  bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  justify-content: center;
-  z-index: 2;
-  pointer-events: none; /* Container passes clicks through; track captures them */
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 4;
+  pointer-events: none;
 }
 
-/* Floating backdrop-blurred glass pill container — the hero stat strip's
-   sanctioned glassmorphism context (docs/09 §5), reused here since this
-   also floats directly over the hero photo. */
 .glassTrack {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius-full);
+  background: rgb(12 19 34 / 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  pointer-events: auto;
+  box-shadow: var(--shadow-md);
+}
+
+.arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text-on-navy);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.arrow:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.counter {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-on-navy-muted);
+  padding-inline: 2px;
+}
+
+.counter strong {
+  color: var(--mp-peach-100);
+}
+
+.dotList {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-full);
-  background: rgb(0 0 0 / 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgb(255 255 255 / 0.15);
-  pointer-events: auto;
-  box-shadow: var(--shadow-sm);
+  gap: 6px;
 }
 
 .dot {
-  width: var(--space-2);
-  height: var(--space-2);
+  width: 7px;
+  height: 7px;
   border-radius: var(--radius-full);
   border: none;
-  background: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.35);
   cursor: pointer;
   padding: 0;
-  transition:
-    width var(--dur-base) var(--ease-out),
-    background-color var(--dur-base) var(--ease-out),
-    opacity var(--dur-base) var(--ease-out);
+  transition: width var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
 }
 
 .dot:hover {
-  background: rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.75);
 }
 
-.dot:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* Active capsule expansion: 8px -> 24px in MotoPark orange */
 .dotActive {
-  width: var(--space-6);
-  background: var(--accent);
+  width: 22px;
+  background: var(--gradient-crest);
 }

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { SlidersHorizontal } from 'lucide-react';
+import { ChevronRight, SlidersHorizontal } from 'lucide-react';
 import ProductGrid from '@/components/commerce/ProductGrid.jsx';
 import Button from '@/components/ui/Button.jsx';
 import FilterPanel from '@/components/commerce/FilterPanel.jsx';
@@ -16,33 +16,8 @@ const SORTS = [
 ];
 
 /**
- * ProductListing — the shared filtered-catalogue view behind StorePage,
- * CategoryPage and (later) BrandPage. All filter/sort/page state lives in the
- * URL (docs/11 §4). A `category` prop locks results to one category (route-driven,
- * not a URL filter); brand + price + sort + page remain user-controlled in the URL.
- *
- * `bike` / `bikeMake` lock results to structured fitment (Milestone 10) and are
- * route-driven the same way — the bike pages pass them, the user can't set them.
- *
- * props: { eyebrow, title, seoTitle, seoDescription, canonical, category?,
- *          search?, brand?, bike?, bikeMake? }
- *
- * ─── Mobile filter experience ────────────────────────────────────────────────
- *
- * On mobile (< 900px) the filter panel becomes a full-width bottom sheet:
- *   • Entrance: translateY(100%) → 0, 300ms, --ease-out (MotoPark glide)
- *   • Backdrop tap or Escape key dismisses the sheet
- *   • Drag handle signals dismissibility (decorative, no drag-to-dismiss gesture)
- *   • Brand filter: pill chips with aria-pressed (48px touch targets)
- *   • Price filter: stacked labelled inputs; committed via the sticky footer
- *   • Sticky footer: "Clear All" (ghost) + "Apply Filters" (primary orange, 52px)
- *
- * Price draft state: price inputs update local state only; the URL is patched
- * when "Apply Filters" is tapped. Brand chips still patch the URL immediately
- * (same as desktop) — consistent with the original toggleBrand behaviour.
- *
- * Desktop: persistent 260px sidebar, inline "Apply" button for price, "Clear all"
- * in the header — behaviour identical to the previous implementation.
+ * ProductListing — shared filtered-catalogue view behind StorePage, CategoryPage,
+ * BrandPage, SearchPage, and Bike pages. All filter/sort/page state lives in the URL.
  */
 export default function ProductListing({
   eyebrow,
@@ -58,57 +33,79 @@ export default function ProductListing({
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [data, setData] = useState({ products: [], total: 0, page: 1, pages: 0 });
-  const [facets, setFacets] = useState({ brands: [], priceRange: { min: 0, max: 0 } });
+  const [facets, setFacets] = useState({ brands: [], sizes: [], colors: [], priceRange: { min: 0, max: 0 } });
   const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
 
-  // ── URL-derived filter state ───────────────────────────────────────────────
-  const sort      = searchParams.get('sort') || '';
-  const page      = Number(searchParams.get('page')) || 1;
-  const urlBrand  = searchParams.get('brand') || '';
-  // A locked brand (BrandPage) drives the query and hides the brand facet.
-  const brandParam     = lockedBrand || urlBrand;
-  const selectedBrands = lockedBrand ? [] : urlBrand ? urlBrand.split(',') : [];
-  const minPrice   = searchParams.get('min') || '';
-  const maxPrice   = searchParams.get('max') || '';
-  const urlFlags   = searchParams.get('flags') || '';
-  const activeFlags = urlFlags ? urlFlags.split(',') : [];
+  // URL-derived filter state (also respects ?category= for cross-links like SimilarProducts)
+  const sort = searchParams.get('sort') || '';
+  const page = Number(searchParams.get('page')) || 1;
+  const urlCategory = searchParams.get('category') || '';
+  const activeCategory = category || urlCategory || undefined;
+  const urlBrand = searchParams.get('brand') || '';
+  const brandParam = lockedBrand || urlBrand;
+  const selectedBrands = useMemo(
+    () => (lockedBrand ? [] : urlBrand ? urlBrand.split(',').filter(Boolean) : []),
+    [lockedBrand, urlBrand],
+  );
+  const urlSize = searchParams.get('size') || '';
+  const selectedSizes = useMemo(
+    () => (urlSize ? urlSize.split(',').filter(Boolean) : []),
+    [urlSize],
+  );
+  const urlColor = searchParams.get('color') || '';
+  const selectedColors = useMemo(
+    () => (urlColor ? urlColor.split(',').filter(Boolean) : []),
+    [urlColor],
+  );
+  const minPrice = searchParams.get('min') || '';
+  const maxPrice = searchParams.get('max') || '';
+  const urlFlags = searchParams.get('flags') || '';
+  const activeFlags = useMemo(
+    () => (urlFlags ? urlFlags.split(',').filter(Boolean) : []),
+    [urlFlags],
+  );
   const inStockOnly = searchParams.get('inStock') === '1';
+
   const hasFilters = Boolean(
-    (!lockedBrand && urlBrand) || minPrice || maxPrice || urlFlags || inStockOnly,
+    (!category && urlCategory) ||
+      (!lockedBrand && urlBrand) ||
+      urlSize ||
+      urlColor ||
+      minPrice ||
+      maxPrice ||
+      urlFlags ||
+      inStockOnly,
   );
 
-  // ── Draft price state ──────────────────────────────────────────────────────
-  // Mobile: price is committed only when "Apply Filters" is tapped.
-  // Desktop: committed immediately via the form "Apply" button.
-  // URL params are the source of truth; drafts are the live input values.
+  // Draft price inputs: synced with URL, applied cleanly on Submit or Mobile Apply
   const [draftMin, setDraftMin] = useState(minPrice);
   const [draftMax, setDraftMax] = useState(maxPrice);
 
-  // Sync drafts when URL params change externally (back/forward, clearAll).
   useEffect(() => {
     setDraftMin(minPrice);
     setDraftMax(maxPrice);
   }, [minPrice, maxPrice]);
 
-  // ── Escape key to close the bottom sheet ──────────────────────────────────
   useEffect(() => {
     if (!showFilters) return;
-    const onKey = (e) => { if (e.key === 'Escape') setShowFilters(false); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setShowFilters(false);
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [showFilters]);
 
-  // ── Facets ─────────────────────────────────────────────────────────────────
   useEffect(() => {
     let alive = true;
-    getProductFilters(category)
+    getProductFilters(activeCategory)
       .then((f) => alive && setFacets(f))
       .catch(() => {});
-    return () => { alive = false; };
-  }, [category]);
+    return () => {
+      alive = false;
+    };
+  }, [activeCategory]);
 
-  // ── Products ───────────────────────────────────────────────────────────────
   useEffect(() => {
     let alive = true;
     setLoading(true);
@@ -117,9 +114,11 @@ export default function ProductListing({
       limit: PAGE_SIZE,
       sort,
       brand: brandParam,
+      size: urlSize,
+      color: urlColor,
       minPrice,
       maxPrice,
-      category,
+      category: activeCategory,
       search,
       bike,
       bikeMake,
@@ -128,11 +127,11 @@ export default function ProductListing({
       .then((d) => alive && setData(d))
       .catch(() => alive && setData({ products: [], total: 0, page: 1, pages: 0 }))
       .finally(() => alive && setLoading(false));
-    return () => { alive = false; };
-  }, [page, sort, brandParam, minPrice, maxPrice, category, search, bike, bikeMake, urlFlags]);
+    return () => {
+      alive = false;
+    };
+  }, [page, sort, brandParam, urlSize, urlColor, minPrice, maxPrice, activeCategory, search, bike, bikeMake, urlFlags]);
 
-  // ── URL patch helper ───────────────────────────────────────────────────────
-  /** Patch URL params; any change (except page itself) resets to page 1. */
   const patch = (updates) => {
     const next = new URLSearchParams(searchParams);
     for (const [k, v] of Object.entries(updates)) {
@@ -144,61 +143,49 @@ export default function ProductListing({
     if ('page' in updates) window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // ── Filter actions ─────────────────────────────────────────────────────────
-
-  const toggleBrand = (b) => {
-    const set = new Set(selectedBrands);
-    if (set.has(b)) {
-      set.delete(b);
-    } else {
-      set.add(b);
-    }
-    patch({ brand: [...set].join(',') });
+  const toggleCsvParam = (key, currentList, value) => {
+    const set = new Set(currentList);
+    if (set.has(value)) set.delete(value);
+    else set.add(value);
+    patch({ [key]: [...set].join(',') });
   };
 
-  const toggleFlag = (id) => {
-    const set = new Set(activeFlags);
-    if (set.has(id)) {
-      set.delete(id);
-    } else {
-      set.add(id);
-    }
-    patch({ flags: [...set].join(',') });
-  };
+  const toggleBrand = (b) => toggleCsvParam('brand', selectedBrands, b);
+  const toggleSize = (s) => toggleCsvParam('size', selectedSizes, s);
+  const toggleColor = (c) => toggleCsvParam('color', selectedColors, c);
+  const toggleFlag = (id) => toggleCsvParam('flags', activeFlags, id);
+  const toggleInStock = () => patch({ inStock: inStockOnly ? '' : '1' });
+  const clearUrlCategory = () => patch({ category: '' });
 
-  const toggleInStock = () => {
-    patch({ inStock: inStockOnly ? '' : '1' });
-  };
-
-  /** Apply price using the current draft values (desktop form + mobile footer). */
   const applyPriceFilter = () => {
     patch({ min: draftMin.trim(), max: draftMax.trim() });
   };
 
   const clearAll = () => {
     const next = new URLSearchParams(searchParams);
-    ['brand', 'min', 'max', 'page', 'flags', 'inStock'].forEach((k) => next.delete(k));
-    setSearchParams(next); // keeps sort, q, and anything the page owns
-    // Reset drafts immediately for instant UI feedback (URL sync via useEffect
-    // arrives one render later when URL params propagate).
+    ['brand', 'size', 'color', 'min', 'max', 'page', 'flags', 'inStock', ...(category ? [] : ['category'])].forEach(
+      (k) => next.delete(k),
+    );
+    setSearchParams(next);
     setDraftMin('');
     setDraftMax('');
   };
 
-  // Count of applied filter dimensions — drives the count badge in the header
-  // and the "Apply (n)" label on the mobile footer button.
   const activeFilterCount =
-    selectedBrands.length + (minPrice ? 1 : 0) + (maxPrice ? 1 : 0) +
-    activeFlags.length + (inStockOnly ? 1 : 0);
+    selectedBrands.length +
+    selectedSizes.length +
+    selectedColors.length +
+    (minPrice ? 1 : 0) +
+    (maxPrice ? 1 : 0) +
+    activeFlags.length +
+    (!category && urlCategory ? 1 : 0) +
+    (inStockOnly ? 1 : 0);
 
-  // In Stock Only is a pure client-side refinement over the already-fetched
-  // page (every product already carries a resolved `inStock` boolean) rather
-  // than a server param — avoids depending on backend support that was never
-  // confirmed for this one dimension.
   const visibleProducts = inStockOnly
     ? data.products.filter((p) => p.inStock !== false)
     : data.products;
   const count = inStockOnly ? visibleProducts.length : data.total;
+  const resolvedTitle = !category && urlCategory ? urlCategory : title;
 
   return (
     <div className="container section">
@@ -208,17 +195,79 @@ export default function ProductListing({
         {canonical && <link rel="canonical" href={canonical} />}
       </Helmet>
 
+      <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+        <Link to="/">Home</Link>
+        <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
+        <Link to="/store">Store</Link>
+        {eyebrow && eyebrow.toLowerCase() !== 'store' && (
+          <>
+            <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
+            <span>{eyebrow}</span>
+          </>
+        )}
+        <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
+        <span className={styles.crumbCurrent}>{resolvedTitle}</span>
+      </nav>
+
       <header className={styles.head}>
-        {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.count}>
-          {loading ? 'Loading…' : `${count} product${count === 1 ? '' : 's'}`}
-        </p>
+        <div className={styles.headText}>
+          {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+          <h1 className={styles.title}>{resolvedTitle}</h1>
+          <p className={styles.count}>
+            {loading ? 'Loading catalog…' : `${count} Item${count === 1 ? '' : 's'} Found`}
+          </p>
+        </div>
+
+        <label className={styles.sort}>
+          <span className={styles.sortLabel}>Sort by</span>
+          <select value={sort} onChange={(e) => patch({ sort: e.target.value })}>
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
       </header>
 
-      <div className={styles.layout}>
+      {/* Dribbble Quick Command Bar */}
+      <div className={styles.commandBar} role="region" aria-label="Quick filters">
+        <button
+          type="button"
+          className={`${styles.cmdPill} ${!activeFlags.length && !inStockOnly ? styles.cmdPillActive : ''}`}
+          onClick={() => patch({ flags: '', inStock: '' })}
+        >
+          All Gear
+        </button>
+        {[
+          { id: 'trending', label: 'Trending' },
+          { id: 'featured', label: 'Best Seller' },
+          { id: 'newArrival', label: 'New Arrival' },
+        ].map((item) => {
+          const active = activeFlags.includes(item.id);
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`${styles.cmdPill} ${active ? styles.cmdPillActive : ''}`}
+              onClick={() => toggleFlag(item.id)}
+              aria-pressed={active}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          className={`${styles.cmdPill} ${inStockOnly ? styles.cmdPillActive : ''}`}
+          onClick={toggleInStock}
+          aria-pressed={inStockOnly}
+        >
+          In Stock Only
+        </button>
+      </div>
 
-        {/* ── Backdrop — closes sheet on tap ── */}
+      <div className={styles.layout}>
         {showFilters && (
           <div
             className={styles.backdrop}
@@ -227,7 +276,6 @@ export default function ProductListing({
           />
         )}
 
-        {/* ── Filter Panel (shared component for mobile sheet & desktop sidebar) ── */}
         <div
           id="filter-drawer"
           className={`${styles.filtersWrapper} ${showFilters ? styles.filtersOpen : ''}`}
@@ -237,6 +285,12 @@ export default function ProductListing({
             selectedBrands={selectedBrands}
             lockedBrand={lockedBrand}
             toggleBrand={toggleBrand}
+            selectedSizes={selectedSizes}
+            toggleSize={toggleSize}
+            selectedColors={selectedColors}
+            toggleColor={toggleColor}
+            urlCategory={!category ? urlCategory : ''}
+            clearUrlCategory={clearUrlCategory}
             activeFlags={activeFlags}
             toggleFlag={toggleFlag}
             inStockOnly={inStockOnly}
@@ -254,9 +308,8 @@ export default function ProductListing({
           />
         </div>
 
-        {/* ── Results ── */}
         <div className={styles.results}>
-          <div className={styles.toolbar}>
+          <div className={styles.mobileToolbar}>
             <Button
               variant="outline"
               size="sm"
@@ -267,10 +320,10 @@ export default function ProductListing({
             >
               <SlidersHorizontal size={16} strokeWidth={1.8} aria-hidden="true" />
               Filters
-              {hasFilters && <span className={styles.dot} aria-hidden="true" />}
+              {activeFilterCount > 0 && <span className={styles.badgeCount}>{activeFilterCount}</span>}
             </Button>
 
-            <label className={styles.sort}>
+            <label className={styles.mobileSort}>
               <span className="visually-hidden">Sort by</span>
               <select value={sort} onChange={(e) => patch({ sort: e.target.value })}>
                 {SORTS.map((s) => (
@@ -319,7 +372,6 @@ export default function ProductListing({
             </nav>
           )}
         </div>
-
       </div>
     </div>
   );

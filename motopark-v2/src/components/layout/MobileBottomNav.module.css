@@ -5,8 +5,9 @@
   z-index: 90;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  background: var(--nav-bg);
+  background: var(--bg-surface);
   border-top: 1px solid var(--border-default);
+  box-shadow: 0 -4px 16px rgb(15 23 42 / 0.06);
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
@@ -15,6 +16,7 @@
 }
 
 .tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -22,20 +24,15 @@
   gap: 2px;
   min-height: 56px;
   font-size: var(--text-caption);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-secondary);
   text-decoration: none;
   transition: color var(--dur-instant) var(--ease-out);
 }
 
-/* Active = orange + indicator bar, matching the desktop nav's active-link
-   treatment (docs/09 §9.4 — observed directly in the Figma reference:
-   colour signals active state, not just weight). */
-.tab { position: relative; }
-
 .active {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .active::before {
@@ -44,8 +41,7 @@
   top: 0;
   left: 50%;
   translate: -50% 0;
-  width: 24px;
-  height: 2px;
-  border-radius: 1px;
+  width: 28px;
+  height: 2.5px;
   background: var(--accent);
 }

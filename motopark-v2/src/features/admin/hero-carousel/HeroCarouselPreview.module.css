@@ -53,8 +53,8 @@
   border-left: 1px solid var(--border-default);
 }
 .modeBtnActive {
-  background: var(--mp-ink-800);
-  color: var(--text-inverse);
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
 }
 
 /* ── Stage ─────────────────────────────────────────────────────────────── */
@@ -62,7 +62,7 @@
   position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: var(--mp-ink-800);
+  background: var(--bg-navy);
   display: flex;
   align-items: flex-end;
 }

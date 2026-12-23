@@ -1,117 +1,69 @@
-/* Category grid — on-brand icon tiles. Tokens only. */
+/* CategoryGrid — Dribbble Sandstone Card Grid */
 
 .surface {
-  position: relative;
-  background: var(--bg-page);
-}
-
-.wrap {
-  /* section padding comes from .section; nothing extra */
-}
-
-.head {
-  margin-bottom: var(--block-gap);
-}
-.eyebrow {
-  font-size: var(--text-body-sm);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--accent);
-  margin-bottom: var(--space-2);
-}
-.title {
-  font-size: var(--text-h2);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
-.tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4);
-  min-height: 128px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--card-radius);
-  text-decoration: none;
-  color: var(--text-primary);
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform var(--dur-slow) var(--ease-out),
-    box-shadow var(--dur-slow) var(--ease-out),
-    border-color var(--dur-slow) var(--ease-out);
-}
-.tile:hover,
-.tile:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
-  outline: none;
-}
-
-.iconWrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-full);
-  background: var(--bg-surface-warm);
-  color: var(--text-secondary);
-  transition:
-    background-color var(--dur-slow) var(--ease-out),
-    color var(--dur-slow) var(--ease-out);
-}
-.tile:hover .iconWrap {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.tileName {
-  font-size: var(--text-body-sm);
-  font-weight: 600;
-}
-
-/* "All gear" tile: solid accent treatment to close the grid — the one
-   deliberate bold moment per docs/09 §3.4's accent-scarcity rule. */
-.allTile {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--text-on-accent);
-}
-.allTile .iconWrap {
-  background: rgb(255 255 255 / 0.18);
-  color: var(--text-on-accent);
-}
-.allTile:hover .iconWrap {
-  background: var(--text-on-accent);
-  color: var(--accent);
-}
-
-.skel {
-  min-height: 128px;
-  border-radius: var(--card-radius);
-}
-
-/* Tablet: 3-up */
-@media (min-width: 600px) {
-  .grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-  }
-}
-/* Desktop: 4-up */
-@media (min-width: 900px) {
+@media (min-width: 720px) {
   .grid {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+
+.skel {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-xl);
+}
+
+.allTile {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  background: var(--gradient-horizon);
+  border-radius: var(--radius-xl);
+  padding: 8px;
+  overflow: hidden;
+  color: var(--text-on-navy);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.allTile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.allMedia {
+  flex: 1;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-lg);
+  background: rgb(255 255 255 / 0.06);
+  display: grid;
+  place-items: center;
+}
+
+.allIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--gradient-crest);
+  color: var(--text-on-accent);
+  display: grid;
+  place-items: center;
+}
+
+.allBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 8px 6px;
+  font-weight: 800;
+  font-size: 0.875rem;
 }

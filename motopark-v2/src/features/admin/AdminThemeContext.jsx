@@ -9,20 +9,14 @@ export function AdminThemeProvider({ children }) {
     try {
       const stored = localStorage.getItem(THEME_KEY);
       if (stored === 'light' || stored === 'dark') return stored;
-      
-      // Respect OS preference on first visit
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        return 'light';
-      }
     } catch {
       // ignore
     }
-    // Default to dark mode otherwise
-    return 'dark';
+    return 'light';
   });
 
   const toggleTheme = () => {
-    setTheme(prev => {
+    setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
       try {
         localStorage.setItem(THEME_KEY, next);

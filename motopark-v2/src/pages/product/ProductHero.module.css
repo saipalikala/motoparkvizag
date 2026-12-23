@@ -1,26 +1,25 @@
-/* ProductHero Module — Modular Editorial Showcase Specification */
+/* ProductHero.module.css — Dribbble Symmetric 3-Column Editorial PDP */
 
 .heroContainer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4, 16px);
-  margin-bottom: clamp(var(--space-12), 6vw, var(--space-20));
+  gap: var(--space-4);
+  margin-bottom: clamp(var(--space-10), 5vw, var(--space-14));
 }
 
-/* ── Breadcrumbs ────────────────────────────── */
 .crumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2, 8px);
-  font-size: var(--text-body-sm, 0.875rem);
+  gap: 6px;
+  font-size: var(--text-caption);
   color: var(--text-secondary);
-  margin-bottom: var(--space-2);
 }
 
 .crumb a {
   color: var(--text-secondary);
   text-decoration: none;
-  transition: color var(--dur-fast, 0.2s) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .crumb a:hover {
@@ -29,92 +28,604 @@
 
 .crumbCurrent {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 28ch;
+  max-width: 34ch;
 }
 
-/* ── Editorial 2-Column Showcase Grid ───────── */
+/* ── Grid Breakpoints ─────────────────────────────────────── */
+/* Mobile (< 768px): Stage (1) -> Buy Box (2) -> Spec Dock (3) */
 .heroGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-8, 32px);
-  align-items: stretch;
+  gap: var(--space-5);
+  align-items: start;
 }
 
-/* docs/09 line 305: side-by-side PDP begins >=900px */
-@media (min-width: 900px) {
-  .heroGrid {
-    /* docs/09 line 179/307: PDP desktop 7/5 split, gallery/buy-box */
-    grid-template-columns: 7fr 5fr;
-    gap: var(--space-10, 40px);
-  }
+.stageWrap { order: 1; }
+.contentCard { order: 2; }
+.leftDock { order: 3; }
 
-  /* Gallery first (left), buy-box second (right) — DOM order stays
-     gallery-first/content-second (see ProductHero.jsx), so this is a pure
-     visual reorder that never touches the IntersectionObserver ref below. */
-  .heroStage {
+/* Tablet (768px – 1079px): Gallery (left) | Buy Box (right), Spec Dock below */
+@media (min-width: 768px) {
+  .heroGrid {
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--space-7);
+  }
+  .stageWrap { order: 1; grid-column: 1; grid-row: 1; }
+  .contentCard { order: 2; grid-column: 2; grid-row: 1; }
+  .leftDock { order: 3; grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Desktop (>= 1080px): Kawsar Ahmed Inspired 3-Column Symmetric PDP */
+@media (min-width: 1080px) {
+  .heroGrid {
+    grid-template-columns: 0.88fr 1.35fr 1.02fr;
+    gap: var(--space-7);
+  }
+  .leftDock {
+    order: 1;
     grid-column: 1;
     grid-row: 1;
   }
-
-  .contentColumn {
+  .stageWrap {
+    order: 2;
     grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-4));
+  }
+  .contentCard {
+    order: 3;
+    grid-column: 3;
     grid-row: 1;
   }
 }
 
-/* ── Description Expander ──────────────────── */
-.descWrapper {
+/* ── Left Editorial Spec Dock ─────────────────────────────── */
+.leftDock {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-4);
+}
+
+.authSeal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+}
+
+.authSealIcon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-navy);
+  color: var(--mp-amber-400);
+  display: grid;
+  place-items: center;
+}
+
+.authSeal strong {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.authSeal span {
+  display: block;
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+}
+
+.descWrapper {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dockHeading {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.description {
+  font-size: var(--text-body-sm);
+  color: var(--text-secondary);
+  line-height: 1.6;
 }
 
 .descClamped {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .readMoreBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--accent);
+  align-self: flex-start;
   background: none;
   border: none;
   padding: 0;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--text-accent);
   cursor: pointer;
-  width: fit-content;
-  margin-top: 2px;
-  transition: opacity 0.2s ease;
 }
 
-.readMoreBtn:hover {
-  opacity: 0.8;
-  text-decoration: underline;
+/* ── Center Sandstone Stage & Thumbnails ──────────────────── */
+.stageWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-/* ── Mobile Sticky Purchase Bar ─────────────── */
+.heroStage {
+  position: relative;
+  background: var(--product-card-media-bg);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  aspect-ratio: 1 / 1;
+  max-height: 540px;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+}
+
+/* Subtle Horizon Halo Circle behind centerpiece photo */
+.stageHalo {
+  position: absolute;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed rgb(224 72 32 / 0.16);
+  background: radial-gradient(circle, rgb(255 255 255 / 0.65) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.stageBadge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 6;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-crest);
+  color: var(--text-on-accent);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.stageBadgeOos {
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
+}
+
+.heroGalleryContainer {
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.heroGalleryImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.thumbStrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.thumbArrow {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.thumbArrow:hover {
+  border-color: var(--bg-navy);
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
+}
+
+.thumbList {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.thumbList::-webkit-scrollbar {
+  display: none;
+}
+
+.thumbBtn {
+  flex-shrink: 0;
+  width: 58px;
+  height: 58px;
+  padding: 4px;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--product-card-media-bg);
+  display: grid;
+  place-items: center;
+  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.thumbBtn:hover {
+  transform: translateY(-2px);
+}
+
+.thumbBtnActive {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--mp-peach-100);
+}
+
+.thumbBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ── Right Floating White Buy Panel ───────────────────────── */
+.contentCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eyebrow {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-accent);
+}
+
+.stockInline {
+  font-size: 0.75rem;
+}
+
+.inStock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success);
+  font-weight: 700;
+}
+
+.pickSize {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.oos {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.title {
+  font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.85rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.priceRatingRow {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.priceGroup {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.saveBadge {
+  padding: 3px 10px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  color: var(--badge-sale-fg);
+  background: var(--gradient-crest);
+  border-radius: var(--radius-full);
+}
+
+.taxNote {
+  font-size: var(--text-caption);
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.selectBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selectLabel {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.selectLabel strong {
+  color: var(--text-primary);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatchDotBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--border-default);
+  background: var(--bg-surface);
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.swatchDotBtn:hover {
+  transform: scale(1.08);
+}
+
+.swatchDotActive {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--mp-peach-100);
+}
+
+.swatchDot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgb(15 23 42 / 0.14);
+}
+
+.swatchTextBtn {
+  height: 34px;
+  padding-inline: 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-default);
+  background: var(--bg-page);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.swatchTextActive {
+  background: var(--bg-navy);
+  border-color: var(--bg-navy);
+  color: var(--text-on-navy);
+}
+
+.swatchDotBtn .swatchLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.swatchTextBtn .swatchLabel {
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+
+.sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sizeBtn {
+  min-width: 48px;
+  height: 38px;
+  padding-inline: 14px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border-default);
+  background: var(--bg-surface);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  color: var(--text-primary);
+  transition: all var(--dur-fast) var(--ease-out);
+}
+
+.sizeBtn:hover:not(:disabled) {
+  border-color: var(--bg-navy);
+}
+
+.sizeActive {
+  border-color: var(--bg-navy);
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
+}
+
+.sizeOos {
+  opacity: 0.4;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.actionBlock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qtyStepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-page);
+  height: 46px;
+  padding-inline: 6px;
+}
+
+.qtyStepper button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: none;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+}
+
+.qtyStepper button:hover:not(:disabled) {
+  background: var(--bg-surface);
+}
+
+.qtyStepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.qtyStepper span {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.9375rem;
+}
+
+.addBtn {
+  flex: 1;
+  height: 46px !important;
+  border-radius: var(--radius-full) !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.utilityRow {
+  display: flex;
+  gap: 8px;
+}
+
+.utilityBtn {
+  flex: 1;
+  height: 38px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-default);
+  background: var(--bg-page);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.utilityBtn:hover {
+  border-color: var(--bg-navy);
+}
+
+.wishActive {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.wishlistPop {
+  transform: scale(1.04);
+}
+
+.assurances {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  list-style: none;
+  padding: var(--space-3) 0 0 0;
+  margin: 0;
+  border-top: 1px dashed var(--border-default);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.assurances li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Mobile Sticky Bar cleanly above MobileBottomNav ── */
 .mobileStickyBar {
   position: fixed;
-  bottom: 0;
+  bottom: var(--nav-height-mobile, 56px);
   left: 0;
   right: 0;
-  z-index: 99;
+  z-index: calc(var(--z-sticky) - 1);
   background: var(--bg-surface);
   border-top: 1px solid var(--border-default);
-  padding: 10px 16px;
-  box-shadow: 0 -8px 24px rgb(5 11 22 / 0.35);
-  transform: translateY(100%);
-  transition: transform 230ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  padding: 8px 14px;
+  box-shadow: 0 -8px 24px rgb(12 19 34 / 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(100% + 72px));
+  transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out), visibility 0s linear 220ms;
   pointer-events: none;
 }
 
@@ -125,7 +636,10 @@
 }
 
 .mobileStickyBarVisible {
+  opacity: 1;
+  visibility: visible;
   transform: translateY(0);
+  transition: transform 220ms var(--ease-out), opacity 180ms var(--ease-out), visibility 0s linear 0s;
   pointer-events: auto;
 }
 
@@ -147,11 +661,11 @@
 }
 
 .mobileStickyThumb {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
   object-fit: contain;
-  background: var(--bg-surface-warm);
+  background: var(--product-card-media-bg);
   flex-shrink: 0;
 }
 
@@ -162,7 +676,7 @@
 }
 
 .mobileStickyTitle {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
@@ -170,426 +684,17 @@
   text-overflow: ellipsis;
 }
 
-/* This is the product's current price — accent-colored, matching the rest
-   of the storefront's price treatment (docs/09 §0). */
 .mobileStickyPrice {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 800;
   color: var(--price);
 }
 
 .mobileStickyBtn {
-  height: 42px !important;
-  padding: 0 20px !important;
-  font-size: 0.875rem !important;
+  height: 38px !important;
+  padding: 0 18px !important;
+  font-size: 0.8125rem !important;
   font-weight: 700 !important;
   border-radius: var(--radius-full) !important;
   flex-shrink: 0;
 }
-
-/* ── Left Content Column ────────────────────── */
-.contentColumn {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-4, 16px);
-}
-
-.eyebrow {
-  font-size: var(--text-caption, 0.75rem);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-accent);
-}
-
-.authenticityLine {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-body-sm, 0.875rem);
-  color: var(--text-secondary);
-  margin: -8px 0 0 0;
-}
-
-.title {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-  color: var(--text-primary);
-  margin: 0;
-  text-wrap: balance;
-}
-
-.description {
-  font-size: var(--text-body, 1rem);
-  color: var(--text-secondary);
-  line-height: 1.55;
-  margin: 0;
-  max-width: 48ch;
-}
-
-/* Price & Rating Row */
-.priceRatingRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  padding-top: var(--space-1);
-}
-
-.priceGroup {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-
-/* Save/discount indicator — a deeper flame step than the (now always-orange)
-   price itself, so a discount still reads as distinct. */
-.saveBadge {
-  padding: 3px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--badge-sale-fg);
-  background: var(--badge-sale-bg);
-  border-radius: 6px;
-  letter-spacing: 0.03em;
-}
-
-.taxNote {
-  font-size: var(--text-caption, 0.75rem);
-  color: var(--text-secondary);
-  margin: -8px 0 0 0;
-}
-
-/* Swatches & Sizes */
-.selectBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2, 8px);
-}
-
-.selectLabel {
-  font-size: var(--text-body-sm, 0.875rem);
-  color: var(--text-secondary);
-  margin: 0;
-}
-
-.selectLabel strong {
-  color: var(--text-primary);
-}
-
-.swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2, 8px);
-}
-
-/* Color Dot Swatches */
-.swatchDotBtn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  background: none;
-  padding: 2px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.swatchDotBtn:hover {
-  transform: scale(1.08);
-}
-
-.swatchDotActive {
-  border-color: var(--accent);
-}
-
-.swatchDot {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
-}
-
-/* Text Pill Swatches */
-.swatchTextBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding-inline: 14px;
-  min-width: 44px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-default);
-  background: var(--bg-surface);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.swatchTextBtn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.swatchTextActive {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--text-on-accent) !important;
-}
-
-.swatchLabel {
-  white-space: nowrap;
-}
-
-.sizes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2, 8px);
-}
-
-.sizeBtn {
-  min-width: 44px;
-  height: 40px;
-  padding-inline: 12px;
-  border-radius: var(--radius-md, 10px);
-  border: 1px solid var(--border-default);
-  background: var(--bg-surface);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.sizeBtn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.sizeActive {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--text-on-accent) !important;
-}
-
-.sizeOos {
-  opacity: 0.4;
-  cursor: not-allowed;
-  text-decoration: line-through;
-}
-
-.stockRow {
-  font-size: 0.8125rem;
-}
-
-.inStock {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--success);
-  font-weight: 600;
-}
-
-.pickSize {
-  color: var(--text-secondary);
-}
-
-.oos {
-  color: var(--danger);
-  font-weight: 600;
-}
-
-/* Quantity & Action Group */
-.actionBlock {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3, 12px);
-  padding-top: var(--space-2);
-}
-
-.qtyStepper {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-full);
-  background: var(--bg-surface);
-  padding: 4px;
-  height: 48px;
-}
-
-.qtyStepper button {
-  width: 36px;
-  height: 36px;
-  border: none;
-  background: none;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  color: var(--text-primary);
-  border-radius: 50%;
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-
-.qtyStepper button:hover:not(:disabled) {
-  background: var(--bg-surface-warm);
-}
-
-.qtyStepper button:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.qtyStepper span {
-  width: 28px;
-  text-align: center;
-  font-weight: 700;
-  font-size: 0.9375rem;
-}
-
-.addBtn {
-  flex: 1;
-  height: 48px;
-  border-radius: var(--radius-full) !important;
-  font-weight: 700 !important;
-}
-
-/* Utility Row */
-.utilityRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6, 24px);
-  padding-top: var(--space-1);
-}
-
-.utilityBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition: color var(--dur-fast) var(--ease-out);
-}
-
-.utilityBtn:hover {
-  color: var(--accent);
-}
-
-.wishActive {
-  color: var(--danger);
-}
-
-.assurances {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4, 16px);
-  list-style: none;
-  padding: var(--space-3) 0 0 0;
-  margin: 0;
-  border-top: 1px dashed var(--border-default);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
-.assurances li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* ── Right Monumental Hero Image Stage ─────────────────── */
-.heroStage {
-  position: relative;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  height: 78vh;
-  min-height: 520px;
-  max-height: 760px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  cursor: pointer;
-  outline: none;
-  user-select: none;
-  transition: box-shadow var(--dur-fast, 0.2s) var(--ease-out);
-}
-
-/* Subtle edge fade mixing card borders seamlessly into background color */
-.heroStage::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-xl);
-  pointer-events: none;
-  box-shadow: inset 0 0 45px 20px var(--bg-page);
-  z-index: 6;
-}
-
-.heroGalleryContainer {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, black 75%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, black 75%, transparent 100%);
-}
-
-.heroGalleryImage {
-  width: 90%;
-  height: 90%;
-  object-fit: contain;
-  filter: drop-shadow(0 24px 36px rgb(5 11 22 / 0.45));
-}
-
-/* Focus ring is always blue, never accent orange — focus ≠ action. */
-.heroStage:focus-visible {
-  box-shadow: 0 0 0 3px var(--focus-ring);
-}
-
-/* Reusable Semantic Hero Themes — Clean transparent background */
-.heroThemeHelmet,
-.heroThemeLuggage,
-.heroThemeApparel,
-.heroThemeAccessories,
-.heroThemePerformance {
-  background: transparent;
-}
-
-/* Seamless Subtle 4-Edge Ambient Fade */
-.gradientFadeMask {
-  display: none !important;
-}
-
-@media (max-width: 899px) {
-  .gradientFadeMask {
-    display: none;
-  }
-
-  .heroStage {
-    height: 58vh;
-    min-height: 380px;
-    max-height: 540px;
-  }
-}
-

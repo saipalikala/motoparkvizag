@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Check, Lock, Truck, ShoppingBag, ChevronRight, Tag, X } from 'lucide-react';
+import {
+  Check,
+  Lock,
+  Truck,
+  ShoppingBag,
+  Tag,
+  X,
+  Minus,
+  Plus,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react';
 import Button from '@/components/ui/Button.jsx';
 import Field from '@/components/ui/Field.jsx';
 import { useCart } from '@/contexts/CartContext.jsx';
@@ -17,45 +28,56 @@ import { INDIAN_STATES } from '@/config/geo.js';
 import { api } from '@/lib/api.js';
 import styles from './CheckoutPage.module.css';
 
-const STEPS = ['Delivery', 'Payment', 'Review'];
-
 export default function CheckoutPage() {
-  // CartContext exposes `clear`; destructuring `clearCart` silently yielded
-  // undefined and threw the moment it was called.
-  const { items, count, subtotalINR, clear: clearCart } = useCart();
+  const { items, count, subtotalINR, updateQty, removeItem, lineKey, clear: clearCart } = useCart();
   const { user, isAuthed } = useAuth();
-  const navigate = useNavigate();
-
   const savedAddresses = user?.savedAddresses || [];
 
-  const [step, setStep] = useState(1);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
   const [placed, setPlaced] = useState(null); // { id, paymentId }
   const [errors, setErrors] = useState({});
   const [confirming, setConfirming] = useState(false);
-
-  /* Shipping Config State */
   const [shippingConfig, setShippingConfig] = useState(null);
 
   useEffect(() => {
     let alive = true;
-    api.get('/store-config')
+    api
+      .get('/store-config')
       .then(({ data }) => {
         if (alive && data?.settings?.shipping) {
           setShippingConfig(data.settings.shipping);
         }
       })
       .catch(() => {});
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  /* Coupon State */
+  // Coupon state
   const [couponInput, setCouponInput] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState(null); // { code, discountType, discountValue, discountINR }
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponValidating, setCouponValidating] = useState(false);
   const [couponError, setCouponError] = useState('');
   const [couponSuccess, setCouponSuccess] = useState('');
+
+  // Clear applied coupon if cart subtotal drops or items change so minimum thresholds stay honest
+  const lastValidatedSubRef = useRef(null);
+  useEffect(() => {
+    if (appliedCoupon && lastValidatedSubRef.current !== null && lastValidatedSubRef.current !== subtotalINR) {
+      validateCoupon(appliedCoupon.code, subtotalINR).then((res) => {
+        if (res.valid && res.coupon) {
+          setAppliedCoupon(res.coupon);
+          lastValidatedSubRef.current = subtotalINR;
+        } else {
+          setAppliedCoupon(null);
+          setCouponSuccess('');
+          setCouponError(res.message || 'Promo code no longer applies to the updated cart.');
+        }
+      });
+    }
+  }, [subtotalINR, appliedCoupon]);
 
   const handleApplyCoupon = async (e) => {
     e?.preventDefault();
@@ -69,7 +91,8 @@ export default function CheckoutPage() {
 
     if (res.valid && res.coupon) {
       setAppliedCoupon(res.coupon);
-      setCouponSuccess(res.message || `Coupon '${res.coupon.code}' applied!`);
+      lastValidatedSubRef.current = subtotalINR;
+      setCouponSuccess(res.message || `Coupon '${res.coupon.code}' applied.`);
     } else {
       setAppliedCoupon(null);
       setCouponError(res.message || 'Invalid coupon code');
@@ -78,14 +101,13 @@ export default function CheckoutPage() {
 
   const handleRemoveCoupon = () => {
     setAppliedCoupon(null);
+    lastValidatedSubRef.current = null;
     setCouponInput('');
     setCouponError('');
     setCouponSuccess('');
   };
 
-  /* Poll timer + the Razorpay instance, so both can be torn down from anywhere
-     (handler fired, order spotted, page unmounted). Refs, not state: changing
-     them must not re-render, and the cleanup below needs the current value. */
+  // Razorpay + 4s UPI webhook poll refs
   const pollRef = useRef(null);
   const rzpRef = useRef(null);
 
@@ -97,27 +119,16 @@ export default function CheckoutPage() {
     setConfirming(false);
   };
 
-  /**
-   * Take the Razorpay modal down, whether or not it is still responsive.
-   *
-   * rzp.close() only ASKS the checkout iframe to dismiss itself — and this whole
-   * code path exists because that iframe has stopped responding. When the ask
-   * goes unanswered it leaves a full-viewport overlay at z-index 2147483647
-   * sitting on top of the success page, plus `overflow: hidden` on <body>: the
-   * customer's order is placed, and they are still staring at a frozen modal on
-   * an unscrollable page. Observed directly, not theorised.
-   *
-   * So: ask politely, then clear up whatever is left. If close() did work, the
-   * elements are already gone and the sweep is a no-op.
-   */
   const dismissRazorpay = () => {
-    try { rzpRef.current?.close(); } catch { /* already gone — fine */ }
+    try {
+      rzpRef.current?.close();
+    } catch {
+      /* already closed */
+    }
     rzpRef.current = null;
 
     window.setTimeout(() => {
-      document.querySelectorAll('.razorpay-container, .razorpay-backdrop')
-        .forEach((el) => el.remove());
-      // Razorpay locks page scroll while open and normally restores it on close.
+      document.querySelectorAll('.razorpay-container, .razorpay-backdrop').forEach((el) => el.remove());
       if (document.body.style.overflow === 'hidden') {
         document.body.style.removeProperty('overflow');
         document.body.style.removeProperty('contain');
@@ -125,13 +136,14 @@ export default function CheckoutPage() {
     }, 400);
   };
 
-  // Leaving the page mid-payment must not leave a timer running against a
-  // component that no longer exists. The ORDER is safe either way — the webhook
-  // places it server-side — so abandoning the poll loses nothing.
-  useEffect(() => () => {
-    if (pollRef.current) clearInterval(pollRef.current);
-  }, []);
-  // Prefill from the rider's first saved address (falls back to profile fields).
+  useEffect(
+    () => () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    },
+    [],
+  );
+
+  // Delivery form (pre-filled from first saved address when signed in)
   const [form, setForm] = useState(() => {
     const a = savedAddresses[0];
     return {
@@ -159,17 +171,24 @@ export default function CheckoutPage() {
   };
 
   const flatRate = typeof shippingConfig?.flatRate === 'number' ? shippingConfig.flatRate : STORE.shippingFlat;
-  const freeThreshold = typeof shippingConfig?.freeThreshold === 'number' ? shippingConfig.freeThreshold : STORE.freeShipThreshold;
+  const freeThreshold =
+    typeof shippingConfig?.freeThreshold === 'number' ? shippingConfig.freeThreshold : STORE.freeShipThreshold;
   const freeShippingEnabled = shippingConfig?.freeShippingEnabled !== false;
 
   const discountINR = appliedCoupon?.discountINR || 0;
   const netSubtotal = Math.max(0, subtotalINR - discountINR);
-  const delivery = (freeShippingEnabled && netSubtotal >= freeThreshold) ? 0 : flatRate;
+  const delivery = freeShippingEnabled && netSubtotal >= freeThreshold ? 0 : flatRate;
   const total = netSubtotal + delivery;
 
   const set = (k, v) => {
     setForm((f) => ({ ...f, [k]: v }));
-    if (errors[k]) setErrors((e) => { const n = { ...e }; delete n[k]; return n; });
+    if (errors[k]) {
+      setErrors((e) => {
+        const n = { ...e };
+        delete n[k];
+        return n;
+      });
+    }
   };
 
   const validateAddress = () => {
@@ -184,14 +203,33 @@ export default function CheckoutPage() {
     return Object.keys(e).length === 0;
   };
 
-  const next = () => {
-    if (step === 1 && !validateAddress()) return;
-    setStep((s) => s + 1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const startPolling = (razorpayOrderId) => {
+    if (!razorpayOrderId || pollRef.current) return;
+    setConfirming(true);
+
+    const deadline = Date.now() + 4 * 60 * 1000;
+
+    pollRef.current = setInterval(async () => {
+      if (Date.now() > deadline) return stopPolling();
+
+      const res = await getCheckoutStatus(razorpayOrderId);
+      if (res?.status !== 'placed' || !res.orderId) return;
+
+      stopPolling();
+      dismissRazorpay();
+      clearCart();
+      setError('');
+      setPlaced((prev) => prev || { id: res.orderId });
+      setPaying(false);
+    }, 4000);
   };
 
   const handlePay = async () => {
     setError('');
+    if (!validateAddress()) {
+      setError('Please complete your shipping details before placing the order.');
+      return;
+    }
     if (!RAZORPAY_KEY_ID) {
       setError('Online payment isn’t configured yet (missing Razorpay key). Please try again later.');
       return;
@@ -201,8 +239,6 @@ export default function CheckoutPage() {
       const ok = await loadRazorpay();
       if (!ok) throw new Error('Couldn’t load the payment gateway — check your connection and retry.');
 
-      // Variants and address go up front so the server can record a payment
-      // intent — that is what lets the webhook place this order without us.
       const rp = await createRazorpayOrder({
         items: items.map((i) => ({
           productId: i.id,
@@ -222,7 +258,7 @@ export default function CheckoutPage() {
         description: 'Order payment',
         order_id: rp.orderId,
         prefill: { name: form.name, email: form.email, contact: form.phone },
-        theme: { color: '#FF6A2E' }, // must match --accent (tokens.css) — Razorpay's own modal can't read CSS vars
+        theme: { color: '#E85522' },
         modal: {
           ondismiss: () => {
             setPaying(false);
@@ -230,11 +266,6 @@ export default function CheckoutPage() {
           },
         },
         handler: async (response) => {
-          // The money is already taken by the time this runs, so the only
-          // question is whether the order saved. Scope the try to the save
-          // itself: anything thrown afterwards is a UI problem and must NOT be
-          // reported as "saving your order failed" — that message previously
-          // fired on an order that had in fact been saved.
           let orderId;
           try {
             const v = await verifyPayment(response);
@@ -252,8 +283,6 @@ export default function CheckoutPage() {
             });
             orderId = order._id;
           } catch (err) {
-            // 409 = this payment already bought an order (a resubmit). The
-            // order exists, so this is a success for the rider.
             if (err?.code === 409) {
               orderId = err.raw?.response?.data?.orderId;
             } else {
@@ -265,7 +294,7 @@ export default function CheckoutPage() {
             }
           }
 
-          stopPolling(); // handler won the race — nothing left to watch for
+          stopPolling();
           clearCart();
           setPlaced({ id: orderId, paymentId: response.razorpay_payment_id });
           setPaying(false);
@@ -282,249 +311,298 @@ export default function CheckoutPage() {
     }
   };
 
-  /**
-   * Watch for the order landing, independently of the Razorpay modal.
-   *
-   * The `handler` callback is the fast path and usually wins. But for a
-   * cross-device UPI payment the desktop modal only learns of success by polling
-   * Razorpay while the customer pays on their phone — and a backgrounded tab gets
-   * its timers throttled, so that poll can stall and `handler` never fires. The
-   * order still gets placed (the payment.captured webhook does it server-side);
-   * this is purely how the PAGE finds out, so the customer sees success instead
-   * of a frozen modal.
-   *
-   * 4s for 4 minutes. Slow enough to stay well inside the endpoint's rate limit
-   * even with several checkouts behind one carrier-NAT IP, long enough to cover a
-   * leisurely UPI approval. Giving up only stops the watching — the order is
-   * already safe server-side, and /track or the confirmation email still find it.
-   */
-  const startPolling = (razorpayOrderId) => {
-    if (!razorpayOrderId || pollRef.current) return;
-    setConfirming(true);
-
-    const deadline = Date.now() + 4 * 60 * 1000;
-
-    pollRef.current = setInterval(async () => {
-      if (Date.now() > deadline) return stopPolling();
-
-      const res = await getCheckoutStatus(razorpayOrderId);
-      if (res?.status !== 'placed' || !res.orderId) return; // keep waiting
-
-      // The order exists. Close the modal the customer is stuck behind, then
-      // show it — same end state the handler would have produced.
-      stopPolling();
-      dismissRazorpay();
-      clearCart();
-      // Clears "saving your order failed" if the handler's save threw but the
-      // webhook placed the order anyway — that message is now simply wrong.
-      setError('');
-      setPlaced((prev) => prev || { id: res.orderId });
-      setPaying(false);
-    }, 4000);
-  };
-
-  /* ── Confirmation ── */
   if (placed) {
     return (
       <div className={`container section ${styles.confirmWrap}`}>
-        <Helmet><title>Order confirmed — MotoPark</title><meta name="robots" content="noindex" /></Helmet>
-        <span className={styles.confirmIcon} aria-hidden="true"><Check size={30} strokeWidth={2.5} /></span>
-        <h1 className={styles.confirmTitle}>Order placed!</h1>
+        <Helmet>
+          <title>Order Confirmed — MotoPark</title>
+          <meta name="robots" content="noindex" />
+        </Helmet>
+        <span className={styles.confirmIcon} aria-hidden="true">
+          <Check size={28} strokeWidth={2.5} />
+        </span>
+        <h1 className={styles.confirmTitle}>Order Placed</h1>
         <p className={styles.confirmText}>
-          Thank you{form.name ? `, ${form.name}` : ''}. Your payment was successful and your order is
-          confirmed{form.city ? ` for delivery to ${form.city}` : ''}. We’ll email you the details.
+          Thank you{form.name ? `, ${form.name}` : ''}. Your payment was verified and your order is confirmed
+          {form.city ? ` for delivery to ${form.city}` : ''}. We&rsquo;ve sent the receipt details.
         </p>
-        {placed.id && <p className={styles.confirmMeta}>Order ID: <strong>{placed.id}</strong></p>}
-        <p className={styles.confirmMeta}>Payment ID: {placed.paymentId}</p>
+        {placed.id && (
+          <p className={styles.confirmMeta}>
+            Order ID: <strong>{placed.id}</strong>
+          </p>
+        )}
+        {placed.paymentId && <p className={styles.confirmMeta}>Payment ID: {placed.paymentId}</p>}
         <div className={styles.confirmActions}>
-          <Button as={Link} to="/track" variant="primary">Track your order</Button>
-          <Button as={Link} to="/store" variant="outline">Continue shopping</Button>
+          <Button as={Link} to="/track" variant="primary">
+            Track Your Order
+          </Button>
+          <Button as={Link} to="/store" variant="outline">
+            Continue Shopping
+          </Button>
         </div>
       </div>
     );
   }
 
-  /* ── Empty cart ── */
   if (count === 0) {
     return (
       <div className={`container section ${styles.confirmWrap}`}>
-        <Helmet><title>Checkout — MotoPark</title><meta name="robots" content="noindex" /></Helmet>
-        <span className={styles.confirmIcon} aria-hidden="true"><ShoppingBag size={28} strokeWidth={1.6} /></span>
-        <h1 className={styles.confirmTitle}>Your cart is empty</h1>
-        <p className={styles.confirmText}>Add some gear before checking out.</p>
-        <Button as={Link} to="/store" variant="primary">Shop all gear</Button>
+        <Helmet>
+          <title>Checkout — MotoPark</title>
+          <meta name="robots" content="noindex" />
+        </Helmet>
+        <span className={styles.confirmIcon} aria-hidden="true">
+          <ShoppingBag size={26} strokeWidth={1.7} />
+        </span>
+        <h1 className={styles.confirmTitle}>Your Cart Is Empty</h1>
+        <p className={styles.confirmText}>Add helmets, riding gear, or bike parts before checking out.</p>
+        <Button as={Link} to="/store" variant="primary">
+          Shop All Gear
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="container section">
-      <Helmet><title>Checkout — MotoPark</title><meta name="robots" content="noindex" /></Helmet>
+      <Helmet>
+        <title>Checkout — MotoPark</title>
+        <meta name="robots" content="noindex" />
+      </Helmet>
 
       <header className={styles.head}>
-        <h1 className={styles.title}>Checkout</h1>
-        <p className={styles.sub}>
-          {count} item{count === 1 ? '' : 's'} · {formatINR(subtotalINR)}
-        </p>
+        <div>
+          <p className={styles.eyebrow}>Secure Checkout</p>
+          <h1 className={styles.title}>Complete Your Order</h1>
+        </div>
+        {!isAuthed && (
+          <p className={styles.guestNote}>
+            Checking out as guest · <Link to="/login?redirect=/checkout">Sign in</Link> for saved addresses &amp; faster order tracking
+          </p>
+        )}
       </header>
 
-      {!isAuthed && (
-        <p className={styles.guestNote}>
-          Checking out as a guest.{' '}
-          <Link to="/login?redirect=/checkout">Sign in</Link> to save your details and track orders.
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+      {confirming && (
+        <p className={styles.confirming} role="status">
+          Confirming your payment… If you&rsquo;ve paid via UPI, keep this page open — your order will appear automatically.
         </p>
       )}
 
-      {/* Stepper */}
-      <ol className={styles.steps}>
-        {STEPS.map((label, i) => {
-          const n = i + 1;
-          return (
-            <li key={label} className={`${styles.step} ${step === n ? styles.stepActive : ''} ${step > n ? styles.stepDone : ''}`}>
-              <span className={styles.stepNum}>{step > n ? <Check size={14} strokeWidth={3} aria-hidden="true" /> : n}</span>
-              {label}
-            </li>
-          );
-        })}
-      </ol>
+      {/* 3-Column Architectural Checkout Grid (Screen 4) */}
+      <div className={styles.grid}>
+        {/* 01. YOUR CART */}
+        <section className={styles.col} aria-labelledby="co-cart">
+          <h2 id="co-cart" className={styles.colTitle}>
+            01. Your Cart ({count} Item{count === 1 ? '' : 's'})
+          </h2>
 
-      <div className={styles.layout}>
-        <div className={styles.main}>
-          {error && <p className={styles.error} role="alert">{error}</p>}
-
-          {/* STEP 1 — ADDRESS */}
-          {step === 1 && (
-            <section className={styles.panel}>
-              <h2 className={styles.panelTitle}>Delivery address</h2>
-              {savedAddresses.length > 0 && (
-                <div className={styles.saved}>
-                  <p className={styles.savedLabel}>Use a saved address</p>
-                  <div className={styles.savedChips}>
-                    {savedAddresses.map((a, i) => (
-                      <button type="button" key={a._id || i} className={styles.savedChip} onClick={() => fillFromSaved(a)}>
-                        <span className={styles.savedChipName}>{a.name || 'Saved address'}</span>
-                        <span className={styles.savedChipText}>{[a.city, a.pincode].filter(Boolean).join(', ')}</span>
-                      </button>
-                    ))}
+          <ul className={styles.cartList}>
+            {items.map((it) => {
+              const key = lineKey(it);
+              const stock = Number(it.stock);
+              const atCap = Number.isInteger(stock) && it.qty >= stock;
+              return (
+                <li key={key} className={styles.cartItem}>
+                  <div className={styles.cartThumb}>
+                    {it.image ? (
+                      <img src={cloudinaryUrl(it.image, { w: 140 })} alt={it.name} width="56" height="56" loading="lazy" />
+                    ) : (
+                      <span>MP</span>
+                    )}
                   </div>
-                </div>
-              )}
-              <div className={styles.grid2}>
-                <Field label="Full name" error={errors.name} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Your name" autoComplete="name" />
-                <Field label="Phone number" error={errors.phone} value={form.phone} onChange={(e) => set('phone', e.target.value.replace(/\D/g, ''))} placeholder="10-digit mobile" maxLength={10} inputMode="numeric" autoComplete="tel" />
-              </div>
-              <Field label="Email (optional)" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="for order updates" autoComplete="email" />
-              <Field label="Address" as="textarea" error={errors.address} rows={3} value={form.address} onChange={(e) => set('address', e.target.value)} placeholder="House no, street, area, landmark" />
-              <div className={styles.grid2}>
-                <Field label="City" error={errors.city} value={form.city} onChange={(e) => set('city', e.target.value)} placeholder="Visakhapatnam" autoComplete="address-level2" />
-                <Field label="Pincode" error={errors.pincode} value={form.pincode} onChange={(e) => set('pincode', e.target.value.replace(/\D/g, ''))} placeholder="530016" maxLength={6} inputMode="numeric" autoComplete="postal-code" />
-              </div>
-              <Field label="State" as="select" error={errors.state} value={form.state} onChange={(e) => set('state', e.target.value)}>
-                <option value="">Select state</option>
-                {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-              </Field>
-              <Button variant="primary" size="lg" onClick={next} className={styles.cta}>
-                Continue to payment <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
-              </Button>
-            </section>
-          )}
-
-          {/* STEP 2 — PAYMENT */}
-          {step === 2 && (
-            <section className={styles.panel}>
-              <h2 className={styles.panelTitle}>Payment method</h2>
-              <div className={`${styles.payOption} ${styles.payActive}`}>
-                <div>
-                  <p className={styles.payLabel}>Pay online</p>
-                  <p className={styles.paySub}>UPI · Cards · Net Banking · Wallets</p>
-                </div>
-                <span className={styles.payRadio} aria-hidden="true"><Check size={13} strokeWidth={3} /></span>
-              </div>
-              <div className={`${styles.payOption} ${styles.payDisabled}`}>
-                <div>
-                  <p className={styles.payLabel}>Cash on Delivery <span className={styles.codTag}>Not available</span></p>
-                  <p className={styles.paySub}>COD isn’t available for online orders right now.</p>
-                </div>
-                <span className={styles.payRadioEmpty} aria-hidden="true" />
-              </div>
-              <p className={styles.secureHint}><Lock size={14} strokeWidth={1.8} aria-hidden="true" /> Secured by Razorpay — your payment details never touch our servers.</p>
-              <div className={styles.stepNav}>
-                <button type="button" className={styles.backBtn} onClick={() => setStep(1)}>← Back</button>
-                <Button variant="primary" size="lg" onClick={next}>Review order <ChevronRight size={18} strokeWidth={2} aria-hidden="true" /></Button>
-              </div>
-            </section>
-          )}
-
-          {/* STEP 3 — REVIEW */}
-          {step === 3 && (
-            <section className={styles.panel}>
-              <h2 className={styles.panelTitle}>Review your order</h2>
-              <div className={styles.reviewBlock}>
-                <div className={styles.reviewHead}>
-                  <span>Delivering to</span>
-                  <button type="button" className={styles.editBtn} onClick={() => setStep(1)}>Edit</button>
-                </div>
-                <p className={styles.reviewValue}>
-                  <strong>{form.name}</strong> · {form.phone}<br />
-                  {form.address}, {form.city}, {form.state} – {form.pincode}
-                </p>
-              </div>
-              <div className={styles.reviewBlock}>
-                <div className={styles.reviewHead}>
-                  <span>Payment</span>
-                  <button type="button" className={styles.editBtn} onClick={() => setStep(2)}>Edit</button>
-                </div>
-                <p className={styles.reviewValue}>Pay online via Razorpay</p>
-              </div>
-              {confirming && (
-                <p className={styles.confirming} role="status">
-                  Confirming your payment… If you’ve paid, don’t close this page —
-                  we’ll show your order as soon as it’s confirmed.
-                </p>
-              )}
-              <div className={styles.stepNav}>
-                <button type="button" className={styles.backBtn} onClick={() => setStep(2)}>← Back</button>
-                <Button variant="primary" size="lg" onClick={handlePay} disabled={paying || confirming}>
-                  {confirming ? 'Confirming payment…' : paying ? 'Opening payment…' : `Pay ${formatINR(total)}`}
-                </Button>
-              </div>
-            </section>
-          )}
-        </div>
-
-        {/* ── Summary ── */}
-        <aside className={styles.summary}>
-          <h2 className={styles.summaryTitle}>Order summary</h2>
-          <ul className={styles.sumItems}>
-            {items.map((it) => (
-              <li key={`${it.id}|${it.color}|${it.size}`} className={styles.sumItem}>
-                <div className={styles.sumThumb}>
-                  {it.image ? <img src={cloudinaryUrl(it.image, { w: 96 })} alt="" width="44" height="55" loading="lazy" /> : <span aria-hidden="true">MP</span>}
-                  <span className={styles.sumQty}>{it.qty}</span>
-                </div>
-                <div className={styles.sumInfo}>
-                  <span className={styles.sumName}>{it.name}</span>
-                  {(it.colorName || it.size) && <span className={styles.sumMeta}>{[it.colorName, it.size].filter(Boolean).join(' · ')}</span>}
-                </div>
-                <span className={`price ${styles.sumPrice}`}>{formatINR(it.priceINR * it.qty)}</span>
-              </li>
-            ))}
+                  <div className={styles.cartMeta}>
+                    <span className={styles.cartName}>{it.name}</span>
+                    <span className={styles.cartPrice}>{formatINR(it.priceINR * it.qty)}</span>
+                    {(it.colorName || it.size) && (
+                      <span className={styles.cartVariant}>
+                        {[it.colorName, it.size].filter(Boolean).join(' · ')}
+                      </span>
+                    )}
+                    <div className={styles.cartControls}>
+                      <div className={styles.qtyBox}>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(key, it.qty - 1)}
+                          aria-label="Decrease quantity"
+                          disabled={it.qty <= 1}
+                        >
+                          <Minus size={12} strokeWidth={2.2} />
+                        </button>
+                        <span>{it.qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(key, it.qty + 1)}
+                          aria-label="Increase quantity"
+                          disabled={atCap}
+                        >
+                          <Plus size={12} strokeWidth={2.2} />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className={styles.removeBtn}
+                        onClick={() => removeItem(key)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
-          {/* Coupon Code Section */}
+
+          <Link to="/cart" className={styles.editBagLink}>
+            Edit Full Bag
+          </Link>
+        </section>
+
+        {/* 02. SHIPPING & PAYMENT */}
+        <section className={styles.col} aria-labelledby="co-ship">
+          <h2 id="co-ship" className={styles.colTitle}>
+            02. Shipping &amp; Payment
+          </h2>
+
+          {savedAddresses.length > 0 && (
+            <div className={styles.saved}>
+              <p className={styles.savedLabel}>Saved Addresses</p>
+              <div className={styles.savedChips}>
+                {savedAddresses.map((a, i) => (
+                  <button
+                    type="button"
+                    key={a._id || i}
+                    className={styles.savedChip}
+                    onClick={() => fillFromSaved(a)}
+                  >
+                    <span className={styles.savedChipName}>{a.name || 'Saved address'}</span>
+                    <span className={styles.savedChipText}>
+                      {[a.city, a.pincode].filter(Boolean).join(', ')}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className={styles.formStack}>
+            <div className={styles.grid2}>
+              <Field
+                label="Full Name"
+                error={errors.name}
+                value={form.name}
+                onChange={(e) => set('name', e.target.value)}
+                placeholder="Your name"
+                autoComplete="name"
+              />
+              <Field
+                label="Phone Number"
+                error={errors.phone}
+                value={form.phone}
+                onChange={(e) => set('phone', e.target.value.replace(/\D/g, ''))}
+                placeholder="10-digit mobile"
+                maxLength={10}
+                inputMode="numeric"
+                autoComplete="tel"
+              />
+            </div>
+
+            <Field
+              label="Email (optional, for receipt)"
+              type="email"
+              value={form.email}
+              onChange={(e) => set('email', e.target.value)}
+              placeholder="rider@email.com"
+              autoComplete="email"
+            />
+
+            <Field
+              label="Street Address"
+              as="textarea"
+              error={errors.address}
+              rows={2}
+              value={form.address}
+              onChange={(e) => set('address', e.target.value)}
+              placeholder="House no, street, area, landmark"
+            />
+
+            <div className={styles.grid2}>
+              <Field
+                label="City"
+                error={errors.city}
+                value={form.city}
+                onChange={(e) => set('city', e.target.value)}
+                placeholder="Visakhapatnam"
+                autoComplete="address-level2"
+              />
+              <Field
+                label="Pincode"
+                error={errors.pincode}
+                value={form.pincode}
+                onChange={(e) => set('pincode', e.target.value.replace(/\D/g, ''))}
+                placeholder="530016"
+                maxLength={6}
+                inputMode="numeric"
+                autoComplete="postal-code"
+              />
+            </div>
+
+            <Field
+              label="State"
+              as="select"
+              error={errors.state}
+              value={form.state}
+              onChange={(e) => set('state', e.target.value)}
+            >
+              <option value="">Select state</option>
+              {INDIAN_STATES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </Field>
+          </div>
+
+          <div className={styles.payBlock}>
+            <h3 className={styles.subTitle}>Payment Method</h3>
+            <div className={styles.payOption}>
+              <div>
+                <p className={styles.payLabel}>Razorpay Online Checkout</p>
+                <p className={styles.paySub}>UPI · Cards · Net Banking · Wallets</p>
+              </div>
+              <span className={styles.payBadge}>Selected</span>
+            </div>
+            <p className={styles.payNote}>
+              <Lock size={13} strokeWidth={2} aria-hidden="true" /> 256-bit encrypted payment processed securely via Razorpay. Cash on Delivery is currently unavailable.
+            </p>
+          </div>
+        </section>
+
+        {/* 03. ORDER SUMMARY */}
+        <aside className={styles.summaryPanel} aria-labelledby="co-summary">
+          <h2 id="co-summary" className={styles.colTitle}>
+            Order Summary
+          </h2>
+
           <div className={styles.couponSection}>
             {appliedCoupon ? (
               <div className={styles.appliedCouponTag}>
                 <div className={styles.appliedCouponInfo}>
-                  <Tag size={16} className={styles.appliedIcon} />
-                  <span>Coupon <strong>{appliedCoupon.code}</strong></span>
+                  <Tag size={14} className={styles.appliedIcon} />
+                  <span>
+                    Code <strong>{appliedCoupon.code}</strong>
+                  </span>
                 </div>
                 <button
                   type="button"
                   className={styles.removeCouponBtn}
                   onClick={handleRemoveCoupon}
-                  title="Remove coupon"
                 >
-                  <X size={14} /> Remove
+                  <X size={13} /> Remove
                 </button>
               </div>
             ) : (
@@ -535,39 +613,70 @@ export default function CheckoutPage() {
                   placeholder="Promo code"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                  aria-label="Promo code"
                 />
                 <button
                   type="submit"
                   className={styles.applyCouponBtn}
                   disabled={couponValidating || !couponInput.trim()}
                 >
-                  {couponValidating ? 'Validating…' : 'Apply'}
+                  {couponValidating ? 'Checking…' : 'Apply'}
                 </button>
               </form>
             )}
-
             {couponError && <p className={styles.couponErr}>{couponError}</p>}
             {couponSuccess && <p className={styles.couponSuccess}>{couponSuccess}</p>}
           </div>
 
           <dl className={styles.sumRows}>
-            <div><dt>Subtotal</dt><dd className="price">{formatINR(subtotalINR)}</dd></div>
+            <div>
+              <dt>Subtotal</dt>
+              <dd className="price">{formatINR(subtotalINR)}</dd>
+            </div>
             {discountINR > 0 && (
               <div className={styles.discountRow}>
-                <dt>Discount ({appliedCoupon?.code})</dt>
+                <dt>Promo ({appliedCoupon?.code})</dt>
                 <dd className={styles.discountAmt}>−{formatINR(discountINR)}</dd>
               </div>
             )}
-            <div><dt>Delivery</dt><dd>{delivery === 0 ? <span className={styles.free}>Free</span> : formatINR(delivery)}</dd></div>
+            <div>
+              <dt>Shipping</dt>
+              <dd>{delivery === 0 ? <span className={styles.free}>Free</span> : formatINR(delivery)}</dd>
+            </div>
           </dl>
-          <div className={styles.sumTotal}><span>Total</span><span className="price price--lg">{formatINR(total)}</span></div>
-          <div className={styles.trust}>
-            <span><Lock size={13} strokeWidth={1.8} aria-hidden="true" /> Secure checkout</span>
-            <span><Truck size={13} strokeWidth={1.8} aria-hidden="true" /> Ships Pan-India</span>
+
+          <div className={styles.sumTotal}>
+            <span>Total</span>
+            <span className="price price--lg">{formatINR(total)}</span>
+          </div>
+
+          <Button
+            variant="primary"
+            size="lg"
+            className={styles.placeBtn}
+            onClick={handlePay}
+            disabled={paying || confirming}
+          >
+            {confirming
+              ? 'Confirming Payment…'
+              : paying
+                ? 'Opening Razorpay…'
+                : `Place Order — ${formatINR(total)}`}
+          </Button>
+
+          <div className={styles.trustGrid}>
+            <span>
+              <ShieldCheck size={14} strokeWidth={1.9} aria-hidden="true" /> SSL Secure
+            </span>
+            <span>
+              <RotateCcw size={14} strokeWidth={1.9} aria-hidden="true" /> {STORE.returnWindowDays}-Day Returns
+            </span>
+            <span>
+              <Truck size={14} strokeWidth={1.9} aria-hidden="true" /> Tracked Shipping
+            </span>
           </div>
         </aside>
       </div>
     </div>
   );
 }
-

@@ -3,7 +3,7 @@
 .container {
   position: relative;
   width: 100%;
-  height: 36px;
+  height: 32px;
   display: flex;
   align-items: center;
 }
@@ -11,8 +11,8 @@
 .sliderTrack {
   position: relative;
   width: 100%;
-  height: 6px;
-  background: var(--bg-surface-warm);
+  height: 4px;
+  background: var(--border-default);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
@@ -28,7 +28,7 @@
 .thumb {
   position: absolute;
   width: 100%;
-  height: 6px;
+  height: 4px;
   background: none;
   pointer-events: none;
   -webkit-appearance: none;
@@ -40,45 +40,40 @@
 .thumb::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--mp-ink-0);
+  background: var(--bg-surface);
   border: 2px solid var(--accent);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
   pointer-events: auto;
-  transition: transform var(--dur-fast, 0.2s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .thumb::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--mp-ink-0);
+  background: var(--bg-surface);
   border: 2px solid var(--accent);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-xs);
   cursor: pointer;
   pointer-events: auto;
-  transition: transform var(--dur-fast, 0.2s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
 .thumb:hover::-webkit-slider-thumb,
 .thumb:active::-webkit-slider-thumb {
-  transform: scale(1.2);
-  box-shadow: var(--shadow-md);
+  transform: scale(1.15);
+  box-shadow: var(--shadow-sm);
 }
 
 .thumb:hover::-moz-range-thumb,
 .thumb:active::-moz-range-thumb {
-  transform: scale(1.2);
-  box-shadow: var(--shadow-md);
+  transform: scale(1.15);
+  box-shadow: var(--shadow-sm);
 }
 
-.thumbLeft {
-  z-index: 4;
-}
-
-.thumbRight {
-  z-index: 5;
-}
+.thumbLeft { z-index: 4; }
+.thumbRight { z-index: 5; }

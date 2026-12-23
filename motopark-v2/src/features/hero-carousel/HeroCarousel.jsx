@@ -125,6 +125,8 @@ export default function HeroCarousel({ slides = [], onIndexChange }) {
           count={scrollSnaps.length}
           selectedIndex={selectedIndex}
           onSelect={scrollTo}
+          onPrev={() => emblaApi?.scrollPrev()}
+          onNext={() => emblaApi?.scrollNext()}
         />
       )}
     </div>

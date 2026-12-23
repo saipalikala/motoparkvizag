@@ -1,6 +1,6 @@
-import { useState, useRef, memo } from 'react';
+import { useState, useRef, memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag } from 'lucide-react';
+import { Heart, ShoppingCart, Check, X } from 'lucide-react';
 import { useWishlist } from '@/contexts/WishlistContext.jsx';
 import { useCart } from '@/contexts/CartContext.jsx';
 import { useToast } from '@/contexts/ToastContext.jsx';
@@ -8,19 +8,38 @@ import { formatINR, discountPercent } from '@/lib/format.js';
 import ProductImageGallery from './gallery/ProductImageGallery.jsx';
 import styles from './ProductCard.module.css';
 
+const isHex = (v) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v || '');
+
 /**
- * ProductCard — Premium luxury ecommerce aesthetic.
- * Full-bleed image background, content floated on top with gradient overlay.
- * Wrapped in React.memo to prevent unnecessary re-renders during list filtering/state updates.
+ * ProductCard — Studio-framed e-commerce card inspired by reference design.
+ * Clean white outer card + studio light-gray media stage + top-left status badge
+ * + color variant swatches + variant-aware Quick Add button (inline size picker
+ * when multiple sizes exist so Quick Add always attaches a real variant).
  */
 const ProductCard = memo(function ProductCard({ product, onAddToCart }) {
   const { has, toggle } = useWishlist();
   const { addItem } = useCart();
   const { showToast } = useToast();
 
+  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
+  const [pickingSize, setPickingSize] = useState(false);
   const [added, setAdded] = useState(false);
   const [heartPopping, setHeartPopping] = useState(false);
   const isSubmitting = useRef(false);
+
+  const variants = useMemo(
+    () => (Array.isArray(product?.variants) ? product.variants : []),
+    [product?.variants],
+  );
+  const activeVariant = variants[selectedColorIdx] || variants[0] || null;
+
+  const displayImages = useMemo(() => {
+    if (activeVariant?.image) {
+      const rest = (product?.images || []).filter((img) => img !== activeVariant.image);
+      return [activeVariant.image, ...rest];
+    }
+    return product?.images || [];
+  }, [activeVariant, product?.images]);
 
   if (!product) return null;
 
@@ -28,19 +47,18 @@ const ProductCard = memo(function ProductCard({ product, onAddToCart }) {
     id,
     name,
     brand,
-    category,
     priceINR,
     mrpINR,
     image,
-    images = [],
     url,
     inStock,
     badge,
-    description,
   } = product;
 
   const saved = has(id);
   const discount = mrpINR ? discountPercent(mrpINR, priceINR) : 0;
+  const availableSizes = (activeVariant?.sizes || []).filter((s) => (s?.stock ?? 0) > 0);
+  const multiSizes = availableSizes.filter((s) => !/^standard$/i.test(s.size || ''));
 
   const handleWishlistClick = (e) => {
     e.preventDefault();
@@ -49,142 +67,227 @@ const ProductCard = memo(function ProductCard({ product, onAddToCart }) {
     isSubmitting.current = true;
     setHeartPopping(true);
 
-    toggle(product);
+    toggle({
+      ...product,
+      image: activeVariant?.image || image || displayImages[0] || null,
+    });
     showToast(saved ? `Removed ${name} from Wishlist` : `Added ${name} to Wishlist`, 'info');
 
     setTimeout(() => {
       setHeartPopping(false);
       isSubmitting.current = false;
-    }, 300);
+    }, 280);
   };
 
-  const handleDoubleClick = (e) => {
-    // Add to wishlist on double click
-    handleWishlistClick(e);
-  };
-
-  const handleCartClick = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const commitAdd = (chosenSizeObj = null) => {
     if (isSubmitting.current || inStock === false) return;
     isSubmitting.current = true;
 
+    const line = {
+      id: product.id,
+      name: product.name,
+      brand: product.brand,
+      priceINR: product.priceINR,
+      image: activeVariant?.image || image || displayImages[0] || null,
+      color: activeVariant?.color || undefined,
+      colorName: activeVariant?.colorName || undefined,
+      size: chosenSizeObj?.size || availableSizes[0]?.size || undefined,
+      stock: chosenSizeObj?.stock ?? availableSizes[0]?.stock,
+      qty: 1,
+    };
+
     if (onAddToCart) {
-      onAddToCart(product);
+      onAddToCart(product, line);
     } else {
-      addItem({
-        id: product.id,
-        name: product.name,
-        brand: product.brand,
-        priceINR: product.priceINR,
-        image: image || images[0] || null,
-        qty: 1,
-      });
+      addItem(line);
     }
 
+    setPickingSize(false);
     setAdded(true);
-    showToast(`Added ${name} to Cart`, 'success');
+    const sizeText = line.size && !/^standard$/i.test(line.size) ? ` (${line.size})` : '';
+    showToast(`Added ${name}${sizeText} to Cart`, 'success');
 
     setTimeout(() => {
       setAdded(false);
       isSubmitting.current = false;
-    }, 2000);
+    }, 1800);
   };
 
-  // Generate metadata chips
-  const chips = [];
-  if (brand) chips.push({ label: brand, type: 'brand' });
-  if (category) chips.push({ label: category, type: 'category' });
-  if (inStock === false) chips.push({ label: 'Out of Stock', type: 'stock' });
-  else if (badge) chips.push({ label: badge, type: 'badge' });
+  const handleQuickAddClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (inStock === false || added) return;
+
+    if (multiSizes.length > 1) {
+      setPickingSize((open) => !open);
+      return;
+    }
+
+    commitAdd(availableSizes[0] || null);
+  };
+
+  const badgeLabel = inStock === false ? 'Out of Stock' : badge || (discount >= 10 ? `${discount}% Off` : null);
+  const badgeVariant =
+    inStock === false
+      ? styles.badgeOos
+      : badgeLabel?.toLowerCase() === 'new'
+        ? styles.badgeNew
+        : styles.badgeHot;
+
+  const colorSwatches = variants.filter((v) => isHex(v.color));
 
   return (
-    <Link to={url} className={styles.card} aria-label={`View ${name}`} onDoubleClick={handleDoubleClick}>
-      
-      {/* Background Layer */}
-      <div className={styles.backgroundLayer}>
-        <ProductImageGallery 
-          images={images} 
-          image={image} 
-          alt={name} 
-          imageClassName={styles.productImage} 
-        />
+    <article className={styles.card}>
+      {/* Top Studio Media Box */}
+      <div className={styles.mediaBox}>
+        <Link to={url} className={styles.mediaLink} aria-label={`View ${name}`}>
+          <ProductImageGallery
+            images={displayImages}
+            image={activeVariant?.image || image}
+            alt={name}
+            imageWidth={480}
+            imageClassName={styles.productImage}
+            showDots={displayImages.length > 1}
+          />
+        </Link>
+
+        {badgeLabel && (
+          <span className={`${styles.badge} ${badgeVariant}`}>
+            {badgeLabel}
+          </span>
+        )}
+
+        <button
+          type="button"
+          className={`${styles.wishlistBtn} ${saved ? styles.wishlistActive : ''} ${heartPopping ? styles.wishlistPop : ''}`}
+          aria-label={saved ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
+          aria-pressed={saved}
+          onClick={handleWishlistClick}
+        >
+          <Heart
+            size={16}
+            strokeWidth={2}
+            fill={saved ? 'currentColor' : 'none'}
+            aria-hidden="true"
+          />
+        </button>
       </div>
 
-      {/* Gradient Overlay for Readability */}
-      <div className={styles.gradientOverlay} />
+      {/* Product Metadata + Actions */}
+      <div className={styles.body}>
+        {brand && <span className={styles.brand}>{brand}</span>}
 
-      {/* Wishlist Button - Top Right over image */}
-      <button
-        type="button"
-        className={`${styles.wishlistBtn} ${saved ? styles.wishlistActive : ''} ${heartPopping ? styles.wishlistPop : ''}`}
-        aria-label={saved ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
-        aria-pressed={saved}
-        onClick={handleWishlistClick}
-      >
-        <Heart
-          size={18}
-          strokeWidth={2}
-          fill={saved ? 'currentColor' : 'none'}
-          aria-hidden="true"
-        />
-      </button>
-
-      {/* Content Overlay - Only Product Name & Price */}
-      <div className={styles.contentOverlay}>
-        {/* Title */}
         <h3 className={styles.title} title={name}>
-          {name}
+          <Link to={url} className={styles.titleLink}>
+            {name}
+          </Link>
         </h3>
 
-        {/* Price & Cart Row */}
-        <div className={styles.bottomRow}>
-          <div className={styles.priceGroup}>
-            <span className={styles.priceMain}>
-              {formatINR(priceINR)}
-            </span>
-            {discount > 0 && (
-              <div className={styles.priceOriginalGroup}>
-                <span className={styles.priceMrp}>{formatINR(mrpINR)}</span>
-                <span className={styles.saveBadge}>{discount}% OFF</span>
-              </div>
+        <div className={styles.priceRow}>
+          <span className={styles.priceMain}>{formatINR(priceINR)}</span>
+          {discount > 0 && (
+            <>
+              <span className={styles.priceMrp}>{formatINR(mrpINR)}</span>
+              <span className={styles.saveTag}>-{discount}%</span>
+            </>
+          )}
+        </div>
+
+        {/* Real Variant Color Swatches */}
+        {colorSwatches.length > 0 && (
+          <div className={styles.swatchRow} aria-label="Available colours">
+            {colorSwatches.slice(0, 5).map((v, idx) => {
+              const realIdx = variants.indexOf(v);
+              const isSelected = realIdx === selectedColorIdx;
+              return (
+                <button
+                  key={`${v.color}-${idx}`}
+                  type="button"
+                  className={`${styles.swatchBtn} ${isSelected ? styles.swatchActive : ''}`}
+                  onClick={() => {
+                    setSelectedColorIdx(realIdx);
+                    setPickingSize(false);
+                  }}
+                  aria-label={v.colorName || v.color}
+                  aria-pressed={isSelected}
+                  title={v.colorName || v.color}
+                >
+                  <span className={styles.swatchDot} style={{ backgroundColor: v.color }} />
+                </button>
+              );
+            })}
+            {colorSwatches.length > 5 && (
+              <span className={styles.swatchMore}>+{colorSwatches.length - 5}</span>
             )}
           </div>
-          
-          <button 
-            type="button"
-            className={`${styles.cartBtn} ${added ? styles.cartBtnAdded : ''}`}
-            onClick={handleCartClick}
-            disabled={inStock === false}
-            aria-label={`Add ${name} to cart`}
-          >
-            <ShoppingBag size={18} strokeWidth={2} />
-          </button>
+        )}
+
+        {/* Quick Add / Inline Size Selector */}
+        <div className={styles.footerActions}>
+          {pickingSize ? (
+            <div className={styles.sizePicker} role="group" aria-label={`Select size for ${name}`}>
+              <div className={styles.sizePickerHead}>
+                <span>Select size</span>
+                <button
+                  type="button"
+                  className={styles.sizeClose}
+                  onClick={() => setPickingSize(false)}
+                  aria-label="Cancel size selection"
+                >
+                  <X size={13} strokeWidth={2.2} />
+                </button>
+              </div>
+              <div className={styles.sizeBtns}>
+                {multiSizes.map((s) => (
+                  <button
+                    key={s.size}
+                    type="button"
+                    className={styles.sizeOption}
+                    onClick={() => commitAdd(s)}
+                  >
+                    {s.size}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className={`${styles.quickAddBtn} ${added ? styles.quickAddSuccess : ''}`}
+              onClick={handleQuickAddClick}
+              disabled={inStock === false}
+            >
+              {added ? (
+                <>
+                  <Check size={15} strokeWidth={2.5} aria-hidden="true" />
+                  Added to Cart
+                </>
+              ) : inStock === false ? (
+                'Out of Stock'
+              ) : (
+                <>
+                  <ShoppingCart size={15} strokeWidth={2} aria-hidden="true" />
+                  Quick Add
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
-    </Link>
+    </article>
   );
 });
 
-/**
- * ProductCard.Skeleton — Full bleed placeholder
- */
 export function ProductCardSkeleton() {
   return (
-    <div className={`${styles.card} ${styles.skeletonCard}`} aria-hidden="true">
-      <div className={styles.gradientOverlay} style={{ background: '#222' }} />
-      <div className={styles.contentOverlay}>
-        <div className={styles.chipsRow}>
-          <div className={`${styles.skeletonChip} skeleton`} />
-          <div className={`${styles.skeletonChip} skeleton`} style={{width: '60px'}} />
-        </div>
-        <div className={`${styles.skeletonText} ${styles.skeletonTitle} skeleton`} />
-        <div className={`${styles.skeletonText} ${styles.skeletonTitleLine2} skeleton`} />
-        
-        <div className={styles.bottomRow}>
-          <div className={`${styles.skeletonText} ${styles.skeletonPrice} skeleton`} />
-          <div className={`${styles.skeletonCartBtn} skeleton`} />
-        </div>
+    <div className={styles.card} aria-hidden="true">
+      <div className={`${styles.mediaBox} skeleton`} />
+      <div className={styles.body}>
+        <div className={`${styles.skelBrand} skeleton`} />
+        <div className={`${styles.skelTitle} skeleton`} />
+        <div className={`${styles.skelTitleShort} skeleton`} />
+        <div className={`${styles.skelPrice} skeleton`} />
+        <div className={`${styles.skelBtn} skeleton`} />
       </div>
     </div>
   );

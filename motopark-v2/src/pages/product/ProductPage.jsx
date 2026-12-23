@@ -1,9 +1,6 @@
-
-
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import Button from '@/components/ui/Button.jsx';
 import Reveal from '@/components/ui/Reveal.jsx';
 import { getProduct } from '@/services/products.js';
@@ -13,27 +10,22 @@ import { useToast } from '@/contexts/ToastContext.jsx';
 import { discountPercent } from '@/lib/format.js';
 import ProductHero from './ProductHero.jsx';
 import SimilarProducts from './SimilarProducts.jsx';
-import styles from './ProductPage.module.css';
 
-/**
- * ProductPage (PDP) `/products/:slug` — V1 has no slug so the param carries the
- * product id. Grounded entirely in the fetched product: variant images, real
- * per-size stock, and MRP-based sale pricing (Commerce Law 2). Add-to-cart writes
- * to the guest CartContext. Renders a not-found state for bad/missing ids.
- */
 export default function ProductPage() {
   const { slug: id } = useParams();
   const { addItem } = useCart();
   const { has: wishHas, toggle: wishToggle } = useWishlist();
   const { showToast } = useToast();
 
-  const [product, setProduct] = useState(undefined); // undefined = loading, null = 404
+  const [product, setProduct] = useState(undefined);
   const [colorIdx, setColorIdx] = useState(0);
   const [imgIdx, setImgIdx] = useState(0);
   const [size, setSize] = useState('');
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  const [openDetail, setOpenDetail] = useState('specs');
+  const addTimerRef = useRef(null);
+
+  useEffect(() => () => window.clearTimeout(addTimerRef.current), []);
 
   useEffect(() => {
     let alive = true;
@@ -57,7 +49,7 @@ export default function ProductPage() {
         <Helmet>
           <meta name="robots" content="noindex" />
         </Helmet>
-        <p style={{ color: 'var(--text-secondary)' }}>Loading product…</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Loading gear specifications…</p>
       </div>
     );
   }
@@ -73,9 +65,9 @@ export default function ProductPage() {
           <meta name="robots" content="noindex" />
         </Helmet>
         <h1>Product not found</h1>
-        <p style={{ color: 'var(--text-secondary)' }}>This product may have sold out or been removed.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>This item may have sold out or been removed.</p>
         <Button as={Link} to="/store" variant="primary">
-          Shop all gear
+          Shop All Gear
         </Button>
       </div>
     );
@@ -83,13 +75,14 @@ export default function ProductPage() {
 
   const variantsList = Array.isArray(product.variants) ? product.variants : [];
   const variant = variantsList[colorIdx] || variantsList[0] || { images: [], sizes: [], colorName: '' };
-  const rawImages = Array.isArray(variant.images) && variant.images.length > 0
-    ? variant.images
-    : Array.isArray(product.images) && product.images.length > 0
-      ? product.images
-      : product.image
-        ? [product.image]
-        : [];
+  const rawImages =
+    Array.isArray(variant.images) && variant.images.length > 0
+      ? variant.images
+      : Array.isArray(product.images) && product.images.length > 0
+        ? product.images
+        : product.image
+          ? [product.image]
+          : [];
   const images = rawImages.filter(Boolean);
   const sizes = Array.isArray(variant.sizes) ? variant.sizes : [];
   const onlyStandard = sizes.length === 1 && /^standard$/i.test(sizes[0]?.size || '');
@@ -97,8 +90,6 @@ export default function ProductPage() {
   const needsSize = !onlyStandard && sizes.length > 0;
   const variantInStock = sizes.some((s) => s.stock > 0);
   const canAdd = onlyStandard ? sizes[0]?.stock > 0 : Boolean(chosenSizeObj && chosenSizeObj.stock > 0);
-  // Units available for the size actually selected — bounds the stepper below and
-  // rides along on the cart line so /cart can cap without refetching the product.
   const availableStock = chosenSizeObj?.stock ?? 0;
   const discount = product.mrpINR ? discountPercent(product.mrpINR, product.priceINR) : 0;
 
@@ -106,7 +97,7 @@ export default function ProductPage() {
     setColorIdx(i);
     setImgIdx(0);
     setSize('');
-    setQty(1); // stock is per colour+size; the old qty means nothing here
+    setQty(1);
   };
 
   const handleAdd = () => {
@@ -117,9 +108,6 @@ export default function ProductPage() {
       brand: product.brand,
       priceINR: product.priceINR,
       image: images[0] || null,
-      // `color` is the variant's hex — it is what the order API matches
-      // variants on (backend arrayFilters compare against variants.color).
-      // `colorName` is the human label, for display only.
       color: variant.color,
       colorName: variant.colorName,
       size: onlyStandard ? sizes[0].size : size,
@@ -127,9 +115,9 @@ export default function ProductPage() {
       qty,
     });
     setAdded(true);
-    showToast(`Added ${product.name} to Cart`, 'success');
-    window.clearTimeout(handleAdd._t);
-    handleAdd._t = window.setTimeout(() => setAdded(false), 2000);
+    showToast(`Added ${product.name} to Bag`, 'success');
+    window.clearTimeout(addTimerRef.current);
+    addTimerRef.current = window.setTimeout(() => setAdded(false), 2000);
   };
 
   const ldJson = {
@@ -155,15 +143,12 @@ export default function ProductPage() {
         <title>{`${product.name} — ${product.brand} | MotoPark`}</title>
         <meta
           name="description"
-          content={
-            (product.description || `Buy the ${product.name} by ${product.brand} at MotoPark.`).slice(0, 160)
-          }
+          content={(product.description || `Buy the ${product.name} by ${product.brand} at MotoPark.`).slice(0, 160)}
         />
         <link rel="canonical" href={`https://motoparkvizag.in/products/${product.id}`} />
         <script type="application/ld+json">{JSON.stringify(ldJson)}</script>
       </Helmet>
 
-      {/* ── Product Hero Section (Editorial Showcase) ── */}
       <ProductHero
         product={product}
         colorIdx={colorIdx}
@@ -189,47 +174,6 @@ export default function ProductPage() {
         wishToggle={wishToggle}
       />
 
-      {/* ── Lower Details — Specs / Care Accordion ── */}
-      {(product.specs || product.care) && (
-        <div className={styles.lowerDetails}>
-          {product.specs && (
-            <section className={styles.detail}>
-              <button
-                type="button"
-                className={styles.detailHeader}
-                onClick={() => setOpenDetail((d) => (d === 'specs' ? null : 'specs'))}
-                aria-expanded={openDetail === 'specs'}
-              >
-                <h2 className={styles.detailTitle}>Specifications</h2>
-                {openDetail === 'specs' ? (
-                  <ChevronUp size={18} strokeWidth={2} aria-hidden="true" />
-                ) : (
-                  <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
-                )}
-              </button>
-              {openDetail === 'specs' && <p className={styles.detailBody}>{product.specs}</p>}
-            </section>
-          )}
-          {product.care && (
-            <section className={styles.detail}>
-              <button
-                type="button"
-                className={styles.detailHeader}
-                onClick={() => setOpenDetail((d) => (d === 'care' ? null : 'care'))}
-                aria-expanded={openDetail === 'care'}
-              >
-                <h2 className={styles.detailTitle}>Care Instructions</h2>
-                {openDetail === 'care' ? (
-                  <ChevronUp size={18} strokeWidth={2} aria-hidden="true" />
-                ) : (
-                  <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
-                )}
-              </button>
-              {openDetail === 'care' && <p className={styles.detailBody}>{product.care}</p>}
-            </section>
-          )}
-        </div>
-      )}
       <Reveal>
         <SimilarProducts product={product} />
       </Reveal>

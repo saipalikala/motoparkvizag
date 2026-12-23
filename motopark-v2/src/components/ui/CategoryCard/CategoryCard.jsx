@@ -1,49 +1,62 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, Shield, Compass, HardHat, Wrench, Zap, Package } from 'lucide-react';
+import { cloudinaryUrl } from '@/lib/image.js';
 import styles from './CategoryCard.module.css';
 
-/**
- * CategoryCard - Figma-aligned category tile with full-bleed background and gradient.
- * 
- * Extensibility notes:
- * - Accepts `slotBadge` for future promotional badges (e.g. "New", "-20%")
- * - Accepts `slotOverlay` for complex overlay UI
- * 
- * @param {Object} category - The category object (name, url, coverImage, description, ctaText)
- */
-export default function CategoryCard({ category, slotBadge = null, slotOverlay = null }) {
-  // Use coverImage if available, fallback to image, or default to a dark placeholder
-  const imageUrl = category.coverImage || category.image;
-  const bgStyle = imageUrl 
-    ? { backgroundImage: `url(${imageUrl.startsWith('http') ? imageUrl : `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/${imageUrl.replace(/^\//, '')}`})` }
-    : {};
+const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+
+function resolveCategoryImage(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  if (rawUrl.startsWith('data:') || rawUrl.startsWith('blob:')) return rawUrl;
+  if (rawUrl.startsWith('http')) return cloudinaryUrl(rawUrl, { w: 480 });
+  return `${API_ORIGIN}/${rawUrl.replace(/^\//, '')}`;
+}
+
+function getFallbackIcon(name = '') {
+  const n = name.toLowerCase();
+  if (n.includes('helmet')) return HardHat;
+  if (n.includes('part') || n.includes('maint')) return Wrench;
+  if (n.includes('electr')) return Zap;
+  if (n.includes('luggage')) return Package;
+  if (n.includes('protect') || n.includes('armor')) return Shield;
+  return Compass;
+}
+
+export default function CategoryCard({ category, index }) {
+  const [imgErr, setImgErr] = useState(false);
+  const slug = category.slug || category.name.toLowerCase().replace(/\s+/g, '-');
+  const rawImg = category.coverImage || category.image;
+  const imgSrc = !imgErr ? resolveCategoryImage(rawImg) : null;
+  const Icon = getFallbackIcon(category.name);
+  const numTag = typeof index === 'number' ? String(index + 1).padStart(2, '0') : null;
 
   return (
-    <Link to={category.url || `/category/${(category.slug || category.name.toLowerCase().replace(/\s+/g, '-'))}`} className={styles.card}>
-      {/* Background Image */}
-      <div className={`${styles.bg} ${!imageUrl ? styles.bgPlaceholder : ''}`} style={bgStyle} />
-      
-      {/* Gradient Overlay for Text Readability */}
-      <div className={styles.overlay} />
-
-      {/* Extensibility Slots */}
-      {slotOverlay && <div className={styles.slotOverlay}>{slotOverlay}</div>}
-      {slotBadge && <div className={styles.badge}>{slotBadge}</div>}
-
-      {/* Content Content - Bottom Aligned */}
-      <div className={styles.content}>
-        <h3 className={styles.title}>{category.name}</h3>
-        {category.description && (
-          <p className={styles.description}>{category.description}</p>
+    <Link to={category.url || `/c/${slug}`} className={styles.card}>
+      <div className={styles.media}>
+        {numTag && <span className={styles.indexTag}>{numTag}</span>}
+        <span className={styles.sunGlow} aria-hidden="true" />
+        {imgSrc ? (
+          <img
+            src={imgSrc}
+            alt={category.name}
+            loading="lazy"
+            decoding="async"
+            className={styles.img}
+            onError={() => setImgErr(true)}
+          />
+        ) : (
+          <div className={styles.iconFallback} aria-hidden="true">
+            <Icon size={40} strokeWidth={1.6} />
+          </div>
         )}
-        <div className={styles.ctaWrapper}>
-          <span className={styles.ctaText}>
-            {category.ctaText || 'Explore Collection'}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.ctaIcon}>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </span>
-        </div>
+      </div>
+
+      <div className={styles.footerBar}>
+        <span className={styles.title}>{category.name}</span>
+        <span className={styles.arrowCircle} aria-hidden="true">
+          <ArrowUpRight size={14} strokeWidth={2.4} />
+        </span>
       </div>
     </Link>
   );

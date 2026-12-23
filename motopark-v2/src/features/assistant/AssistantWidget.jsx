@@ -252,8 +252,8 @@ export default function AssistantWidget() {
   const lastSentText = useRef('');
 
   const { pathname } = useLocation();
-  const { cartCount = 0 } = useCart() ?? {};
-  const { wishlistCount = 0 } = useWishlist() ?? {};
+  const { count: cartCount = 0 } = useCart() ?? {};
+  const { count: wishlistCount = 0 } = useWishlist() ?? {};
   const { user } = useAuth() ?? {};
 
   // Context Awareness Detection
@@ -291,7 +291,7 @@ export default function AssistantWidget() {
         ],
       };
     }
-    if (pathname.startsWith('/category/') || pathname === '/bikes') {
+    if (pathname.startsWith('/c/') || pathname.startsWith('/bikes')) {
       return {
         label: 'Browsing Category',
         badge: 'Catalogue Context Active',
@@ -478,12 +478,14 @@ export default function AssistantWidget() {
     }
   }
 
+  const isPdpRoute = pathname.startsWith('/products/') || pathname.startsWith('/product/');
+
   return (
     <>
       <button
         ref={launcherRef}
         type="button"
-        className={styles.launcher}
+        className={`${styles.launcher} ${isPdpRoute ? styles.launcherPdp : ''}`}
         aria-expanded={open}
         aria-label={open ? 'Close assistant' : 'Open MotoBuddy AI assistant'}
         onClick={() => (open ? closePanel() : openPanel())}

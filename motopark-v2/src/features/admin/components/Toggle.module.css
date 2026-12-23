@@ -43,7 +43,7 @@
   width: 20px;
   height: 20px;
   border-radius: var(--radius-full);
-  background: #fff;
+  background: var(--mp-ink-0);
   box-shadow: var(--shadow-xs);
   transition: transform var(--dur-fast) var(--ease-out);
 }

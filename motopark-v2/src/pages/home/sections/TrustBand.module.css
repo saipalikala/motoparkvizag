@@ -1,85 +1,91 @@
-/* Trust band — 4 pillars + showroom strip. Tokens only. */
+/* TrustBand — Rounded Bento Pillars & Crest Horizon Bar */
 
 .band {
   background: var(--bg-page);
   color: var(--text-primary);
-  padding-block: var(--section-gap) 0;
+  padding-block: var(--section-gap);
 }
 
 .pillars {
   list-style: none;
+  padding: 0;
+  margin: 0;
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-5);
+  gap: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .pillars {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .pillars {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .pillar {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
 }
 
 .iconWrap {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-full);
-  background: var(--bg-surface-warm);
-  color: var(--text-secondary);
-  border: none;
+  border-radius: 50%;
+  background: var(--mp-peach-100);
+  color: var(--accent);
 }
 
 .pTitle {
-  font-size: var(--text-body);
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 800;
   color: var(--text-primary);
-  margin-bottom: 2px;
+  margin-bottom: 3px;
 }
+
 .pCopy {
-  font-size: var(--text-body-sm);
+  font-size: var(--text-caption);
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .showroom {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--block-gap);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border-subtle);
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: 14px 20px;
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
+  border-radius: var(--radius-full);
   font-size: var(--text-body-sm);
-  color: var(--text-secondary);
-}
-.showroom svg {
-  color: var(--accent);
-}
-.showroomLink {
-  margin-left: auto;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--dur-fast) var(--ease-out);
-}
-.showroomLink:hover {
-  border-bottom-color: var(--text-primary);
 }
 
-/* Tablet: 2-up */
-@media (min-width: 600px) {
-  .pillars {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-6);
-  }
+.showroom svg {
+  color: var(--mp-amber-400);
 }
-/* Desktop: 4-up */
-@media (min-width: 900px) {
-  .pillars {
-    grid-template-columns: repeat(4, 1fr);
-  }
+
+.showroomLink {
+  margin-left: auto;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-crest);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--text-on-accent);
+  text-decoration: none;
 }

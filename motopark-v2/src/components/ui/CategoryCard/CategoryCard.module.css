@@ -1,123 +1,125 @@
+/* CategoryCard — Dribbble Warm Sandstone Tile with Sunset Arc Hover */
+
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  height: 400px; /* Base height for 4:5 aspect ratio feel */
-  border-radius: var(--card-radius);
-  overflow: hidden;
   text-decoration: none;
-  color: var(--text-primary);
-  background-color: var(--bg-surface);
-  transition: transform var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  padding: 8px;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
 }
 
-.card:hover, .card:focus-visible {
+.card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-  outline: none;
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent);
 }
 
-.bg {
+.media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--product-card-media-bg);
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  overflow: hidden;
+}
+
+.sunGlow {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  transition: transform var(--dur-slow) var(--ease-out);
-  z-index: 1;
+  bottom: -45%;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(224 72 32 / 0.14) 0%, rgb(236 126 56 / 0.08) 45%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+  pointer-events: none;
 }
 
-.bgPlaceholder {
-  background-color: var(--bg-surface-warm);
-}
-
-.card:hover .bg {
+.card:hover .sunGlow {
+  opacity: 1;
   transform: scale(1.05);
 }
 
-/* Gradient overlay to make text readable */
-.overlay {
+.indexTag {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 60%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+  top: 10px;
+  left: 10px;
   z-index: 2;
-  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--text-tertiary);
 }
 
-/* Content wrapper */
-.content {
+.img {
   position: relative;
-  z-index: 3;
-  padding: var(--space-5);
+  z-index: 1;
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.card:hover .img {
+  transform: scale(1.06);
+}
+
+.iconFallback {
+  position: relative;
+  z-index: 1;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--bg-navy);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.footerBar {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 8px 6px;
 }
 
 .title {
-  font-size: var(--text-h3);
-  font-weight: 700;
-  color: #fff;
-  margin: 0;
-  line-height: 1.2;
-}
-
-.description {
-  font-size: var(--text-body-sm);
-  color: rgba(255, 255, 255, 0.85);
-  margin: 0;
-  margin-bottom: var(--space-2);
-  line-height: 1.4;
-}
-
-/* CTA */
-.ctaWrapper {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.ctaText {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-body-sm);
-  font-weight: 600;
-  color: var(--accent);
-  transform: translateY(100%);
-  opacity: 0;
-  transition: transform var(--dur-normal) var(--ease-out), opacity var(--dur-normal) var(--ease-out);
+.arrowCircle {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-section-alt);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
-.card:hover .ctaText, .card:focus-visible .ctaText {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-.ctaIcon {
-  transition: transform var(--dur-normal) var(--ease-out);
-}
-
-.card:hover .ctaIcon {
-  transform: translateX(4px);
-}
-
-/* Extensibility Slots */
-.badge {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  z-index: 4;
-}
-
-.slotOverlay {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
+.card:hover .arrowCircle {
+  background: var(--gradient-crest);
+  color: var(--text-on-accent);
 }

@@ -1,335 +1,332 @@
-/* ProductCard — Premium Luxury Ecommerce Aesthetic (Polished) */
+/* ProductCard — Dribbble Warm Sandstone Capsule Studio Card */
 
 .card {
-  display: block;
-  background: var(--card-bg);
-  border-radius: var(--card-radius);
-  border: 1px solid var(--card-border);
-  padding: 0;
-  text-decoration: none;
-  box-shadow: var(--shadow-sm);
-  position: relative;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--product-card-bg);
+  border: 1px solid var(--product-card-border);
+  border-radius: var(--radius-xl);
+  padding: 8px;
+  height: 100%;
   transition:
     transform var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out),
     border-color var(--dur-base) var(--ease-out);
-  aspect-ratio: 4 / 5;
-  height: 100%;
 }
 
-/* Hardware accelerated lift & crisp glow */
 .card:hover {
-  transform: translate3d(0, -6px, 0);
+  transform: translateY(-4px);
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
 }
 
-/* ── Background Layer ───────────────────────── */
-.backgroundLayer {
-  position: absolute;
-  inset: 0;
+/* ── Top Sandstone Media Stage ────────────────────────── */
+.mediaBox {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  background: var(--product-card-media-bg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.mediaLink {
+  display: block;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  padding: var(--space-3);
 }
 
-.backgroundLayer :global(.galleryContainer),
-.backgroundLayer :global(.imageFrame) {
-  width: 100%;
-  height: 100%;
-}
-
-/* Image covers entire card, slow luxurious zoom on hover */
 .productImage {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.45s var(--ease-out);
 }
 
 .card:hover .productImage {
-  transform: scale(1.05) translateZ(0);
+  transform: scale(1.05);
 }
 
-/* ── Gradient Overlay ───────────────────────── */
-.gradientOverlay {
+/* Status Pill Badge */
+.badge {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 30%,
-    rgba(0, 0, 0, 0.4) 65%,
-    rgba(0, 0, 0, 0.9) 100%
-  );
-  z-index: 2;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.625rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1;
   pointer-events: none;
 }
 
-/* Smooth GPU-accelerated gradient deepening on hover */
-.gradientOverlay::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 10%,
-    rgba(0, 0, 0, 0.6) 65%,
-    #000000 100%
-  );
-  opacity: 0;
-  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+.badgeHot {
+  background: var(--gradient-crest);
+  color: var(--text-on-accent);
 }
 
-.card:hover .gradientOverlay::after {
-  opacity: 1;
+.badgeNew {
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
 }
 
-/* Wishlist Button - Top Right */
+.badgeOos {
+  background: var(--mp-ink-700);
+  color: var(--text-on-navy);
+}
+
 .wishlistBtn {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 36px;
-  height: 36px;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: rgb(0 0 0 / 0.15);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgb(255 255 255 / 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: #ffffff;
-  z-index: 4;
-  transition: all var(--dur-base) var(--ease-out);
+  background: var(--product-card-wishlist-bg);
+  border: 1px solid var(--border-default);
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
 }
 
 .wishlistBtn:hover {
-  transform: scale(1.1);
-  background: var(--bg-surface-light);
+  transform: scale(1.08);
   color: var(--danger);
-  border-color: var(--border-strong);
 }
 
 .wishlistActive {
   color: var(--danger);
-  background: var(--bg-surface-light);
-  border-color: var(--border-strong);
+  border-color: var(--danger);
+  background: var(--bg-surface);
 }
 
 .wishlistPop {
-  animation: heartPop 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: heartPop 320ms var(--ease-out) forwards;
 }
 
 @keyframes heartPop {
-  0% { transform: scale(1); }
-  40% { transform: scale(0.85); }
-  70% { transform: scale(1.2); }
-  100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
 }
 
-/* ── Content Overlay ───────────────────────── */
-.contentOverlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  padding: 20px;
-  z-index: 3;
+/* ── Body ─────────────────────────────────────────────── */
+.body {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  padding: 12px 6px 6px;
+  gap: 5px;
 }
 
-@media (min-width: 768px) {
-  .contentOverlay {
-    padding: 24px;
-    gap: 10px;
-  }
+.brand {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
 }
 
-/* Metadata Chips */
-.chipsRow {
+.title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--product-card-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.55em;
+}
+
+.titleLink {
+  text-decoration: none;
+  color: inherit;
+}
+
+.titleLink:hover {
+  color: var(--accent);
+}
+
+.priceRow {
   display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 2px;
-}
-
-.chip {
-  padding: 4px 8px;
-  font-size: var(--text-caption);
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  background: rgb(0 0 0 / 0.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: rgb(255 255 255 / 0.9);
-  border: 1px solid rgb(255 255 255 / 0.15);
-}
-
-.chip_brand {
-  background: var(--bg-surface-light);
-  color: var(--text-on-light);
-  border-color: var(--border-strong);
-}
-
-.chip_stock {
-  background: var(--danger-soft);
-  color: var(--danger);
-  border-color: var(--danger-soft);
-}
-
-/* Premium Typography */
-.title {
-  font-size: var(--text-heading-s);
-  font-weight: 600;
-  color: #ffffff;
-  margin: 0;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-shadow: var(--shadow-sm);
-}
-
-.description {
-  font-size: var(--text-body-s);
-  color: rgb(255 255 255 / 0.65);
-  font-weight: 400;
-  line-height: 1.4;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Bottom Row: Price and Cart */
-.bottomRow {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-top: 10px;
-}
-
-.priceGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  margin-top: 2px;
 }
 
 .priceMain {
-  font-size: var(--text-price);
-  font-weight: 600;
-  color: var(--price);
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-
-.priceOriginalGroup {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--product-card-price);
+  font-variant-numeric: tabular-nums;
 }
 
 .priceMrp {
-  font-size: var(--text-caption);
-  color: rgb(255 255 255 / 0.4);
+  font-size: 0.8125rem;
+  color: var(--product-card-text-tertiary);
   text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
 }
 
-.saveBadge {
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-on-accent);
-  background: var(--accent);
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
+.saveTag {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  color: var(--price-sale);
 }
 
-/* Clean Cart Symbol */
-.cartBtn {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background: rgb(255 255 255 / 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgb(255 255 255 / 0.2);
+.swatchRow {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.swatchBtn {
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-default);
+  background: var(--bg-surface);
+  display: grid;
+  place-items: center;
+}
+
+.swatchBtn:hover {
+  transform: scale(1.1);
+}
+
+.swatchActive {
+  border-color: var(--bg-navy);
+  box-shadow: 0 0 0 1px var(--bg-navy);
+}
+
+.swatchDot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgb(15 23 42 / 0.14);
+}
+
+.swatchMore {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+/* ── Quick Add Capsule & Inline Size Strip ────────────── */
+.footerActions {
+  margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.quickAddBtn {
+  width: 100%;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  cursor: pointer;
-  color: #ffffff;
-  transition: all var(--dur-base) var(--ease-out);
-  flex-shrink: 0;
+  gap: 7px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
-.cartBtn:hover:not(:disabled) {
-  background: var(--accent);
-  border-color: var(--border-accent);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-accent);
+.quickAddBtn:hover:not(:disabled) {
+  background: var(--bg-navy);
+  border-color: var(--bg-navy);
+  color: var(--text-on-navy);
 }
 
-.cartBtn:disabled {
-  opacity: 0.4;
+.quickAddBtn:disabled {
+  background: var(--bg-section-alt);
+  color: var(--text-tertiary);
   cursor: not-allowed;
 }
 
-.cartBtnAdded {
-  background: var(--success);
-  border-color: var(--success);
+.quickAddSuccess,
+.quickAddSuccess:hover {
+  background: var(--success) !important;
+  border-color: var(--success) !important;
+  color: var(--text-on-accent) !important;
+}
+
+.sizePicker {
+  background: var(--bg-section-alt);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 8px;
+}
+
+.sizePickerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.sizeClose {
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  display: grid;
+  place-items: center;
+  padding: 2px;
+}
+
+.sizeBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sizeOption {
+  flex: 1 0 auto;
+  min-width: 34px;
+  height: 28px;
+  padding-inline: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  transition: all var(--dur-instant) var(--ease-out);
+}
+
+.sizeOption:hover {
+  background: var(--gradient-crest);
+  border-color: transparent;
   color: var(--text-on-accent);
 }
 
-/* ── Skeleton Loading State ────────────────── */
-.skeletonCard {
-  pointer-events: none;
-  user-select: none;
-  background: var(--skeleton-base);
-}
-
-.skeletonText {
-  border-radius: 4px;
-  height: 16px;
-}
-
-.skeletonTitle {
-  width: 75%;
-  height: 24px;
-}
-
-.skeletonTitleLine2 {
-  width: 45%;
-  height: 24px;
-}
-
-.skeletonChip {
-  height: 22px;
-  width: 48px;
-  border-radius: 4px;
-}
-
-.skeletonPrice {
-  width: 80px;
-  height: 20px;
-}
-
-.skeletonCartBtn {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-}
+/* Skeletons */
+.skelBrand { width: 42%; height: 11px; }
+.skelTitle { width: 90%; height: 15px; margin-top: 2px; }
+.skelTitleShort { width: 65%; height: 15px; }
+.skelPrice { width: 38%; height: 18px; margin-top: 6px; }
+.skelBtn { width: 100%; height: 38px; border-radius: var(--radius-full); margin-top: auto; }

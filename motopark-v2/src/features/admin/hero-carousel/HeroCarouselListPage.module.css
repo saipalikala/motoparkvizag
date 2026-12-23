@@ -55,9 +55,9 @@
 }
 .filterPillActive,
 .filterPillActive:hover {
-  background: var(--mp-ink-800);
-  border-color: var(--mp-ink-800);
-  color: var(--text-inverse);
+  background: var(--bg-navy);
+  border-color: var(--bg-navy);
+  color: var(--text-on-navy);
 }
 
 /* ── Thumbnail ─────────────────────────────────────────────────────────── */

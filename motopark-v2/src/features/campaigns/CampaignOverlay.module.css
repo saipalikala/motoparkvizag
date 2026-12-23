@@ -145,14 +145,14 @@
 
 /* Desktop card */
 .cardDesktop {
-  border-radius: var(--radius-xl);
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-lg), 0 0 0 1px var(--border-subtle);
 }
 
 /* Mobile bottom sheet */
 .cardMobile {
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  box-shadow: 0 -12px 48px rgb(5 11 22 / 0.5);
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  box-shadow: 0 -12px 48px rgb(15 23 42 / 0.28);
   max-height: 88dvh;
   overflow-y: auto;
   padding-bottom: max(var(--space-6), env(safe-area-inset-bottom, 24px));

@@ -1,4 +1,4 @@
-/* AuthPage — centered card. Tokens only. */
+/* AuthPage — crisp architectural authentication card. Tokens only. */
 
 .wrap {
   display: grid;
@@ -8,62 +8,89 @@
 
 .card {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-xl);
-  padding: clamp(var(--space-6), 5vw, var(--space-10));
-  box-shadow: var(--shadow-sm);
+  padding: clamp(var(--space-6), 5vw, var(--space-8));
+  box-shadow: var(--shadow-md);
+}
+
+.cardHead {
+  text-align: center;
+  margin-bottom: var(--space-5);
 }
 
 .brand {
   display: inline-flex;
-  margin-bottom: var(--space-4);
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--bg-navy);
+  box-shadow: 0 0 0 4px var(--mp-peach-100);
+  margin-bottom: var(--space-3);
 }
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  margin: 0 0 4px 0;
+}
+
 .title {
-  font-size: var(--text-h3);
-  margin-bottom: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  text-transform: uppercase;
+  margin: 0 0 6px 0;
 }
+
 .sub {
   font-size: var(--text-body-sm);
   color: var(--text-secondary);
-  margin-bottom: var(--space-6);
+  margin: 0;
 }
 
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  background: var(--bg-surface-warm);
-  border-radius: var(--radius-md);
-  margin-bottom: var(--space-6);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  margin-bottom: var(--space-5);
 }
+
 .tab {
-  height: 38px;
+  height: 36px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: transparent;
-  font-weight: 600;
-  font-size: var(--text-body-sm);
+  font-weight: 700;
+  font-size: var(--text-caption);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--text-secondary);
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
+
 .tabActive {
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-xs);
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
 }
 
 .divider {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-block: var(--space-5);
+  margin-block: var(--space-4);
   color: var(--text-secondary);
   font-size: var(--text-caption);
 }
+
 .divider::before,
 .divider::after {
   content: '';
@@ -76,12 +103,11 @@
   display: flex;
   flex-direction: column;
 }
-/* Label/input styles removed — now owned by components/ui/Field.
-   .code remains: it is a genuine variant, passed via Field's controlClassName. */
+
 .code {
   text-align: center;
   font-size: var(--text-h4);
-  letter-spacing: 0.5em;
+  letter-spacing: 0.45em;
   font-weight: 700;
 }
 
@@ -99,46 +125,33 @@
   border: none;
   cursor: pointer;
   color: var(--text-secondary);
-  font-size: var(--text-body-sm);
-  margin-bottom: var(--space-4);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
   padding: 0;
-}
-.back:hover {
-  color: var(--text-primary);
 }
 
-.toggle {
-  text-align: center;
-  font-size: var(--text-body-sm);
-  color: var(--text-secondary);
-  margin-top: var(--space-5);
-}
-.toggleBtn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-weight: 600;
+.back:hover {
   color: var(--accent);
-  padding: 0;
-}
-.toggleBtn:hover {
-  text-decoration: underline;
 }
 
 .error {
   font-size: var(--text-body-sm);
   color: var(--danger);
   background: var(--danger-soft);
+  border: 1px solid var(--danger);
   padding: var(--space-3);
-  border-radius: var(--radius-md);
+  border-radius: var(--btn-radius);
   margin-bottom: var(--space-4);
 }
+
 .info {
   font-size: var(--text-body-sm);
   color: var(--info);
   background: var(--info-soft);
+  border: 1px solid var(--border-default);
   padding: var(--space-3);
-  border-radius: var(--radius-md);
+  border-radius: var(--btn-radius);
   margin-bottom: var(--space-4);
 }
 
@@ -146,11 +159,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  margin-top: var(--space-6);
+  gap: 6px;
+  margin-top: var(--space-5);
   font-size: var(--text-caption);
   color: var(--text-secondary);
 }
+
 .assurance svg {
   color: var(--success);
 }
@@ -159,10 +173,11 @@
   font-size: var(--text-caption);
   color: var(--text-secondary);
   text-align: center;
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
   line-height: 1.5;
 }
+
 .legal a {
   color: var(--text-primary);
-  font-weight: 500;
+  font-weight: 600;
 }

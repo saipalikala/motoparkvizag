@@ -1,115 +1,112 @@
-/* Homepage Hero — Design System V2. Text-over-image is AA via the scrim
-   (white on near-black scrim, well above 10:1). */
+/* Hero — Dribbble Asymmetric Bento Horizon Stage */
 
-.hero {
+.heroBand {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-6);
+  background: var(--bg-page);
+}
+
+.bentoGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .bentoGrid {
+    grid-template-columns: 1.65fr 0.85fr;
+    gap: var(--space-5);
+    align-items: stretch;
+  }
+}
+
+/* ── Left Dusk Hero Showcase Frame ──────────────────────── */
+.showcaseCard {
   position: relative;
-  isolation: isolate;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  min-height: clamp(410px, 56vh, 540px);
   display: flex;
   align-items: flex-end;
-  /* 100svh (Small Viewport Height) locks the height to the viewport dimensions
-     with the mobile address bar visible, and critically, never recalculates on
-     scroll. This completely prevents the `object-fit: cover` image from scaling
-     or jumping when the user scrolls. */
-  min-height: 100svh;
-  background: var(--bg-page);
-  color: var(--text-primary);
-  overflow: hidden;
+  background: var(--bg-navy);
+  box-shadow: var(--shadow-lg);
 }
 
-/* Cancels <main>'s padding-top (added for fixed-navbar page clearance on all
-   other routes). ONLY apply this to the Hero — it is the one section that
-   intentionally slides behind the fixed navbar to achieve the full-bleed look. */
-.heroOffset {
-  margin-top: calc(-1 * var(--nav-height));
-}
-
-/* ── Media layer ───────────────────────────────────────── */
-/* No z-index here, deliberately — HeroCarousel's Controls/Pagination
-   (z-index: 2, nested inside) escape to `.hero`'s isolated stacking context
-   and paint above both `.media`'s own content and `.inner`'s, but ONLY
-   because `.media` itself has no explicit z-index of its own. Adding one
-   back (e.g. `-1`) caps this entire subtree below it again, regardless of
-   what z-index its descendants carry — that silently made Controls/
-   Pagination invisible behind `.inner`'s content once before. DOM order
-   (`.media` first, `.inner` second) is what keeps the photo behind the copy;
-   it doesn't need z-index for that. */
 .media {
   position: absolute;
   inset: 0;
+  z-index: 0;
 }
-/* Scrim: darker at the bottom-left where the headline sits (AA), fading up. */
+
+/* Concentric Horizon Ring Halo echoing MotoPark Logo Crest */
+.crestHalo {
+  position: absolute;
+  right: -12%;
+  top: -18%;
+  width: min(520px, 65vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgb(253 233 215 / 0.14) 0%, rgb(253 233 215 / 0.14) 24%, transparent 25%),
+    radial-gradient(circle, transparent 34%, rgb(236 126 56 / 0.16) 35%, rgb(236 126 56 / 0.16) 50%, transparent 51%),
+    radial-gradient(circle, transparent 58%, rgb(224 72 32 / 0.18) 59%, rgb(224 72 32 / 0.18) 76%, transparent 77%);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .scrim {
   position: absolute;
   inset: 0;
-  pointer-events: none; /* Clicks pass through to HeroCarousel viewport */
-  background:
-    linear-gradient(
-      to top,
-      rgb(5 11 22 / 0.92) 0%,
-      rgb(5 11 22 / 0.62) 38%,
-      rgb(5 11 22 / 0.28) 70%,
-      rgb(5 11 22 / 0.15) 100%
-    ),
-    linear-gradient(to right, rgb(5 11 22 / 0.55), transparent 60%);
-}
-
-/* ── Inner layout ──────────────────────────────────────── */
-.inner {
-  position: relative;
-  width: 100%;
-  padding-block: var(--space-10) var(--space-12);
-  pointer-events: none; /* Clicks pass through outside CTAs */
-}
-
-.copy button,
-.copy a {
-  pointer-events: auto; /* CTAs remain 100% interactive */
+  z-index: 2;
+  background: var(--gradient-hero-left);
 }
 
 .copy {
-  max-width: 40rem;
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 620px;
+  padding: clamp(24px, 4vw, 44px);
 }
 
-/* Eyebrow badge — pill, dark-translucent fill, flame border/text (docs/09 §9.5) */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: rgb(5 11 22 / 0.6);
-  border: 1px solid var(--border-accent);
+  gap: 7px;
+  padding: 6px 14px;
   border-radius: var(--radius-full);
-  font-size: var(--text-caption);
-  font-weight: 700;
+  background: rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgb(253 233 215 / 0.24);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-accent);
-  margin-bottom: var(--space-5);
-}
-.eyebrow svg {
-  color: var(--text-accent);
-}
-
-.headline {
-  color: #ffffff;
-  text-wrap: balance;
+  color: var(--mp-peach-100);
   margin-bottom: var(--space-4);
 }
 
-/* The reference's emphasis span (e.g. "Limits" in flame orange) — applied via
-   :last-child from HeroContent-style markup where the CMS headline ends in
-   a highlighted word; harmless no-op if a headline has no such span. */
-.headline em,
-.headline :global(.headlineAccent) {
-  font-style: normal;
-  color: var(--accent);
+.eyebrow svg {
+  color: var(--mp-amber-400);
+}
+
+.headline {
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 3.35rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--text-on-navy);
+  margin-bottom: var(--space-3);
+  text-wrap: balance;
 }
 
 .subline {
-  font-size: var(--text-body-lg);
-  color: rgb(255 255 255 / 0.7);
-  max-width: 34rem;
-  margin-bottom: var(--space-6);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--text-on-navy-muted);
+  max-width: 46ch;
+  margin-bottom: var(--space-5);
 }
 
 .ctas {
@@ -118,57 +115,222 @@
   gap: var(--space-3);
 }
 
-/* ── Stat strip — the ONE sanctioned glassmorphism context (docs/09 §5):
-   content floating directly over the hero photo. Real store facts only
-   (config/store.js) — never fabricated numbers. ──────────────────────── */
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-8);
-  pointer-events: none;
+/* ── Right Desktop Bento Rail ───────────────────────────── */
+.bentoRail {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
 }
 
-.statCard {
+@media (min-width: 640px) and (max-width: 1023px) {
+  .bentoRail {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+.fitCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.fitHead {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  flex: 1 1 180px;
 }
 
-@supports not (backdrop-filter: blur(1px)) {
-  .statCard { background: rgb(5 11 22 / 0.85); }
-}
-
-.statIcon {
+.fitBadge {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--bg-navy);
+  padding: 3px;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
+  box-shadow: 0 0 0 4px var(--mp-peach-100);
+}
+
+.fitBadge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fitEyebrow {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.fitTitle {
+  font-size: var(--text-h4);
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin: 2px 0 0 0;
+}
+
+.fitDesc {
+  font-size: var(--text-body-sm);
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.fitForm {
+  display: flex;
+  gap: 8px;
+}
+
+.fitSelect {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding-inline: 12px;
   border-radius: var(--radius-full);
-  background: var(--bg-surface-accent);
+  border: 1.5px solid var(--border-default);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.fitSubmit {
+  height: 42px;
+  padding-inline: 16px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.fitSubmit:hover {
+  background: var(--accent);
+}
+
+.fitFallbackBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-radius: var(--radius-full);
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
+  font-size: var(--text-body-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.quickTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.quickTag {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-section-alt);
+  border: 1px solid var(--border-default);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.quickTag:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--text-accent);
 }
 
-.statValue {
-  font-size: var(--text-h4);
+/* Bottom Telemetry Metric Tile */
+.metricCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  background: var(--gradient-horizon);
+  color: var(--text-on-navy);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.metricCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.metricTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metricOverline {
+  font-size: 0.6875rem;
   font-weight: 800;
-  color: var(--text-primary);
-  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mp-amber-400);
 }
 
-.statLabel {
+.metricCircle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gradient-crest);
+  color: var(--text-on-accent);
+  display: grid;
+  place-items: center;
+}
+
+.metricNums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.metricBig {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-on-navy);
+}
+
+.metricNums span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--text-on-navy-muted);
+}
+
+.metricCta {
   font-size: var(--text-caption);
-  color: var(--text-secondary);
+  font-weight: 700;
+  color: var(--mp-peach-100);
 }
-
-/* No min-height media override needed — 100dvh is correct at all breakpoints.
-   Previously this reset to 80dvh on desktop, which was the second constraint
-   keeping the Hero from occupying the full viewport. */

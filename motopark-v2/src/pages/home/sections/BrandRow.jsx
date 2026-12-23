@@ -44,7 +44,7 @@ const BRAND_LOGOS = {
     <svg viewBox="0 0 40 40" fill="none" className={styles.brandSvg} aria-hidden="true">
       <path d="M20 6C20 6 26 12 26 18C26 22 23 25 20 25C17 25 14 22 14 18C14 12 20 6 20 6Z" fill="currentColor" />
       <path d="M20 22C24 22 28 25 28 29C28 34 20 36 20 36C20 36 12 34 12 29C12 25 16 22 20 22Z" fill="currentColor" opacity="0.6" />
-      <circle cx="20" cy="14" r="2" fill="#FFFBF7" />
+      <circle cx="20" cy="14" r="2" fill="var(--bg-surface)" />
     </svg>
   ),
   bmc: (

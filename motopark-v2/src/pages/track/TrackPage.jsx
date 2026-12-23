@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { PackageSearch, MessageCircle, Search, Package, Truck, ArrowLeft, CheckCircle } from 'lucide-react';
+import { PackageSearch, MessageCircle, Search, Truck, ArrowLeft } from 'lucide-react';
 import Button from '@/components/ui/Button.jsx';
 import Field from '@/components/ui/Field.jsx';
 import OrderHistory from '@/features/account/OrderHistory.jsx';
@@ -33,7 +33,6 @@ const fmtDate = (d) => {
 export default function TrackPage() {
   const { isAuthed } = useAuth();
 
-  // Guest order lookup states
   const [orderIdInput, setOrderIdInput] = useState('');
   const [lookupInput, setLookupInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -58,7 +57,7 @@ export default function TrackPage() {
       });
       setGuestOrder(order);
     } catch (err) {
-      setError(err?.response?.data?.message || err?.message || 'Could not find an order matching those details.');
+      setError(err?.message || 'Could not find an order matching those details.');
     } finally {
       setLoading(false);
     }
@@ -67,26 +66,26 @@ export default function TrackPage() {
   return (
     <div className="container section">
       <Helmet>
-        <title>Track your order — MotoPark</title>
+        <title>Track Your Order — MotoPark</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
       <header className={styles.head}>
-        <h1 className={styles.title}>Track your order</h1>
-        <p className={styles.sub}>Follow your order from confirmed to delivered.</p>
+        <p className={styles.eyebrow}>Order Status</p>
+        <h1 className={styles.title}>Track Your Order</h1>
+        <p className={styles.sub}>Follow your shipment from dispatch in Visakhapatnam to delivery.</p>
       </header>
 
       {isAuthed ? (
         <OrderHistory />
       ) : (
         <div className={styles.guestContainer}>
-          {/* Guest Order Result */}
           {guestOrder ? (
             <div className={styles.resultCard}>
               <div className={styles.resultHead}>
                 <div>
                   <button type="button" className={styles.backLink} onClick={() => setGuestOrder(null)}>
-                    <ArrowLeft size={16} /> Look up another order
+                    <ArrowLeft size={15} /> Look up another order
                   </button>
                   <h2 className={styles.resultTitle}>Order #{String(guestOrder._id).slice(-8)}</h2>
                   <p className={styles.resultMeta}>Placed on {fmtDate(guestOrder.createdAt)}</p>
@@ -107,7 +106,7 @@ export default function TrackPage() {
               )}
 
               <div className={styles.orderItemsList}>
-                <h4 className={styles.itemsHeader}>Order Items</h4>
+                <h3 className={styles.itemsHeader}>Order Items</h3>
                 {(guestOrder.items || []).map((item, idx) => (
                   <div key={idx} className={styles.itemRow}>
                     <div>
@@ -132,13 +131,14 @@ export default function TrackPage() {
               </div>
             </div>
           ) : (
-            /* Guest Lookup Form */
             <div className={styles.lookupCard}>
               <div className={styles.lookupHead}>
-                <PackageSearch size={24} className={styles.lookupIcon} />
+                <span className={styles.lookupIconWrap} aria-hidden="true">
+                  <PackageSearch size={22} />
+                </span>
                 <div>
-                  <h2 className={styles.lookupTitle}>Quick Guest Order Lookup</h2>
-                  <p className={styles.lookupSub}>Enter your Order ID and the Email or Phone used during checkout.</p>
+                  <h2 className={styles.lookupTitle}>Guest Order Lookup</h2>
+                  <p className={styles.lookupSub}>Enter your Order ID and the email or mobile number used at checkout.</p>
                 </div>
               </div>
 
@@ -152,7 +152,7 @@ export default function TrackPage() {
                   />
                   <Field
                     label="Email or Phone"
-                    placeholder="e.g. rider@example.com or 9876543210"
+                    placeholder="rider@email.com or 9876543210"
                     value={lookupInput}
                     onChange={(e) => setLookupInput(e.target.value)}
                   />
@@ -161,27 +161,27 @@ export default function TrackPage() {
                 {error && <p className={styles.lookupErr} role="alert">{error}</p>}
 
                 <Button type="submit" variant="primary" disabled={loading} className={styles.trackBtn}>
-                  <Search size={16} /> {loading ? 'Searching…' : 'Track Order'}
+                  <Search size={15} /> {loading ? 'Searching…' : 'Track Order'}
                 </Button>
               </form>
             </div>
           )}
 
-          {/* Sign In Prompt */}
           <div className={styles.prompt}>
-            <span className={styles.icon} aria-hidden="true"><PackageSearch size={26} strokeWidth={1.6} /></span>
-            <p className={styles.promptTitle}>Sign in to see all your orders</p>
+            <span className={styles.icon} aria-hidden="true"><PackageSearch size={24} strokeWidth={1.7} /></span>
+            <p className={styles.promptTitle}>Sign in to view all orders</p>
             <p className={styles.promptText}>
-              Your orders are automatically tied to your verified account. Sign in with your email to
-              view your complete order history.
+              Verified riders get one-click access to past orders, invoices, and cancellation requests.
             </p>
-            <Button as={Link} to="/login?redirect=/track" variant="outline">Sign in</Button>
+            <Button as={Link} to="/login?redirect=/track" variant="outline">
+              Sign In
+            </Button>
             <p className={styles.guest}>
               Need help? Message us on{' '}
               <a href={STORE.whatsapp} target="_blank" rel="noreferrer">
                 <MessageCircle size={13} strokeWidth={1.9} aria-hidden="true" /> WhatsApp
               </a>{' '}
-              with your order ID.
+              with your Order ID.
             </p>
           </div>
         </div>

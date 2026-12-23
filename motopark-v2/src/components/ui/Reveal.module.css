@@ -17,10 +17,8 @@
 }
 
 .armed {
-  opacity: 0;
-  transform: translateY(14px);
-  /* Hint the compositor for the one transition this element will ever run.
-     Dropped on .in so we don't leave every section permanently layerised. */
+  opacity: 0.01;
+  transform: translateY(8px);
   will-change: opacity, transform;
 }
 
@@ -29,8 +27,8 @@
   transform: none;
   will-change: auto;
   transition:
-    opacity var(--reveal-duration, 280ms) var(--ease-out, ease-out),
-    transform var(--reveal-duration, 280ms) var(--ease-out, ease-out);
+    opacity var(--reveal-duration, 180ms) var(--ease-out, ease-out),
+    transform var(--reveal-duration, 180ms) var(--ease-out, ease-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
 

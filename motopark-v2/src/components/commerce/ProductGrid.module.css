@@ -1,4 +1,4 @@
-/* ProductGrid — 2/3/4-up responsive grid + matching skeletons. Tokens only. */
+/* ProductGrid — crisp 2/3/4-up responsive grid. Tokens only. */
 
 .grid {
   display: grid;
@@ -6,14 +6,16 @@
   gap: var(--space-3);
 }
 
-@media (min-width: 600px) {
+@media (min-width: 640px) {
   .grid {
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-4);
   }
 }
-@media (min-width: 900px) {
+
+@media (min-width: 1024px) {
   .grid {
     grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5);
   }
 }

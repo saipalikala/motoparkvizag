@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Minus, Plus, Trash2, ShoppingBag, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Minus, Plus, Trash2, ShoppingBag, ShieldCheck, Truck, RotateCcw, ArrowRight, ArrowLeft } from 'lucide-react';
 import Button from '@/components/ui/Button.jsx';
 import { useCart } from '@/contexts/CartContext.jsx';
 import { formatINR } from '@/lib/format.js';
@@ -8,12 +8,6 @@ import { cloudinaryUrl } from '@/lib/image.js';
 import { STORE } from '@/config/store.js';
 import styles from './CartPage.module.css';
 
-/**
- * CartPage `/cart` — reviews/edits the guest cart (CartContext). Subtotal is an
- * INDICATIVE client sum of line prices; shipping/taxes/final total are computed
- * server-side at checkout (Commerce Law 4 — the frontend never owns money).
- * noindex (transactional page).
- */
 export default function CartPage() {
   const { items, count, subtotalINR, updateQty, removeItem, clear, lineKey } = useCart();
 
@@ -25,11 +19,14 @@ export default function CartPage() {
   return (
     <div className="container section">
       <Helmet>
-        <title>Your cart — MotoPark</title>
+        <title>Your Cart — MotoPark</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
-      <h1 className={styles.title}>Your cart</h1>
+      <header className={styles.head}>
+        <p className={styles.eyebrow}>Shopping Bag</p>
+        <h1 className={styles.title}>Your Cart{count > 0 ? ` (${count})` : ''}</h1>
+      </header>
 
       {count === 0 ? (
         <div className={styles.empty}>
@@ -37,36 +34,33 @@ export default function CartPage() {
             <ShoppingBag size={28} strokeWidth={1.6} />
           </span>
           <p className={styles.emptyTitle}>Your cart is empty</p>
-          <p className={styles.emptyText}>Genuine gear for every ride is a click away.</p>
+          <p className={styles.emptyText}>Genuine helmets, jackets, luggage, and bike protection await.</p>
           <Button as={Link} to="/store" variant="primary">
-            Start shopping
+            Explore Gear
           </Button>
         </div>
       ) : (
         <div className={styles.layout}>
-          {/* ── Line items ── */}
           <div className={styles.items}>
             <div className={styles.itemsHead}>
-              <p className={styles.count}>
-                {count} item{count === 1 ? '' : 's'}
-              </p>
+              <span className={styles.count}>
+                {count} Item{count === 1 ? '' : 's'} Ready
+              </span>
               <button type="button" className={styles.clear} onClick={clear}>
-                Clear cart
+                Clear Cart
               </button>
             </div>
 
             <ul className={styles.list}>
               {items.map((it) => {
                 const key = lineKey(it);
-                // Lines saved before stock was tracked carry no `stock`; leave those
-                // uncapped here — the server rejects an over-order either way.
                 const stock = Number(it.stock);
                 const atStockCap = Number.isInteger(stock) && it.qty >= stock;
                 return (
                   <li key={key} className={styles.line}>
                     <Link to={`/products/${it.id}`} className={styles.thumb}>
                       {it.image ? (
-                        <img src={cloudinaryUrl(it.image, { w: 180 })} alt={it.name} width="88" height="110" loading="lazy" />
+                        <img src={cloudinaryUrl(it.image, { w: 180 })} alt={it.name} width="84" height="84" loading="lazy" />
                       ) : (
                         <span className={styles.thumbFallback} aria-hidden="true">MP</span>
                       )}
@@ -74,22 +68,25 @@ export default function CartPage() {
 
                     <div className={styles.lineMain}>
                       <div className={styles.lineTop}>
-                        <div>
+                        <div className={styles.lineMeta}>
                           {it.brand && <span className={styles.lineBrand}>{it.brand}</span>}
                           <Link to={`/products/${it.id}`} className={styles.lineName}>
                             {it.name}
                           </Link>
-                          <p className={styles.lineVariant}>
-                            {[it.colorName, it.size].filter(Boolean).join(' · ')}
-                          </p>
+                          {(it.colorName || it.size) && (
+                            <p className={styles.lineVariant}>
+                              {[it.colorName, it.size].filter(Boolean).join(' · ')}
+                            </p>
+                          )}
                         </div>
                         <button
                           type="button"
                           className={styles.remove}
                           onClick={() => removeItem(key)}
                           aria-label={`Remove ${it.name}`}
+                          title="Remove item"
                         >
-                          <Trash2 size={17} strokeWidth={1.8} aria-hidden="true" />
+                          <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
                         </button>
                       </div>
 
@@ -102,7 +99,7 @@ export default function CartPage() {
                               aria-label="Decrease quantity"
                               disabled={it.qty <= 1}
                             >
-                              <Minus size={15} strokeWidth={2} aria-hidden="true" />
+                              <Minus size={14} strokeWidth={2} aria-hidden="true" />
                             </button>
                             <span aria-live="polite">{it.qty}</span>
                             <button
@@ -112,11 +109,11 @@ export default function CartPage() {
                               disabled={atStockCap}
                               title={atStockCap ? `Only ${stock} in stock` : undefined}
                             >
-                              <Plus size={15} strokeWidth={2} aria-hidden="true" />
+                              <Plus size={14} strokeWidth={2} aria-hidden="true" />
                             </button>
                           </div>
                           {atStockCap && (
-                            <span className={styles.stockNote}>Only {stock} left</span>
+                            <span className={styles.stockNote}>Max {stock} available</span>
                           )}
                         </div>
                         <span className={`price ${styles.linePrice}`}>
@@ -130,17 +127,17 @@ export default function CartPage() {
             </ul>
 
             <Link to="/store" className={styles.continue}>
-              ← Continue shopping
+              <ArrowLeft size={15} strokeWidth={2} aria-hidden="true" />
+              Continue Shopping
             </Link>
           </div>
 
-          {/* ── Summary ── */}
           <aside className={styles.summary}>
-            <h2 className={styles.summaryTitle}>Order summary</h2>
+            <h2 className={styles.summaryTitle}>Order Summary</h2>
 
             <div className={styles.freeShip}>
               {freeShip ? (
-                <p className={styles.freeShipDone}>🎉 You&rsquo;ve unlocked free shipping!</p>
+                <p className={styles.freeShipDone}>Free Pan-India shipping unlocked</p>
               ) : (
                 <p className={styles.freeShipMsg}>
                   Add <strong>{formatINR(remaining)}</strong> more for free shipping.
@@ -158,25 +155,26 @@ export default function CartPage() {
               </div>
               <div className={styles.row}>
                 <dt>Shipping</dt>
-                <dd className={styles.muted}>
-                  {freeShip ? 'Free' : 'Calculated at checkout'}
+                <dd className={freeShip ? styles.free : styles.muted}>
+                  {freeShip ? 'Free' : `From ${formatINR(STORE.shippingFlat)}`}
                 </dd>
               </div>
             </dl>
 
             <p className={styles.disclaimer}>
-              Taxes and final shipping are calculated at checkout.
+              Promo codes, final shipping, and GST are verified at checkout.
             </p>
 
             <Button as={Link} to="/checkout" variant="primary" size="lg" className={styles.checkout}>
-              Checkout
-              <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+              Proceed to Checkout
+              <ArrowRight size={17} strokeWidth={2} aria-hidden="true" />
             </Button>
 
-            <p className={styles.secure}>
-              <ShieldCheck size={15} strokeWidth={1.8} aria-hidden="true" />
-              Secure checkout · Razorpay
-            </p>
+            <ul className={styles.trustList}>
+              <li><ShieldCheck size={14} strokeWidth={1.8} aria-hidden="true" /> Razorpay Verified Checkout</li>
+              <li><RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" /> {STORE.returnWindowDays}-Day Easy Returns</li>
+              <li><Truck size={14} strokeWidth={1.8} aria-hidden="true" /> Est. Delivery {STORE.deliveryEstimate}</li>
+            </ul>
           </aside>
         </div>
       )}

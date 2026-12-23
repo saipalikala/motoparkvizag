@@ -1,40 +1,29 @@
-import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo } from 'react';
 
 const ThemeContext = createContext({
-  theme: 'dark',
+  theme: 'light',
   toggleTheme: () => {},
 });
 
 /**
- * Storefront Theme Provider.
- * Persists user preference in localStorage and applies data-theme to the <html> tag.
- * Defaults to 'dark' to preserve original brand identity.
+ * Storefront Theme Provider — locked to the unified MotoPark Light-First +
+ * Deep Navy + Sunset Flame system so every page shares one cohesive look.
  */
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('motopark-theme') || 'dark';
-  });
-
   useEffect(() => {
-    localStorage.setItem('motopark-theme', theme);
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    document.documentElement.dataset.theme = 'light';
+    try {
+      localStorage.removeItem('motopark-theme');
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
-  const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
+  const value = useMemo(() => ({ theme: 'light', toggleTheme: () => {} }), []);
 
-  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
-
-  return (
-    <ThemeContext.Provider value={value}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
-  return context;
+  return useContext(ThemeContext);
 }

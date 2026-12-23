@@ -1,40 +1,54 @@
-/* SearchPage empty prompt. Tokens only. */
+/* SearchPage empty prompt & AI badge. Tokens only. */
 
 .prompt {
   display: grid;
   place-items: center;
   gap: var(--space-3);
   text-align: center;
-  padding-block: var(--space-24);
+  padding-block: var(--space-20);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--card-radius);
+  background: var(--bg-surface-warm);
 }
+
 .icon {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-full);
-  background: var(--bg-surface-warm);
-  color: var(--text-secondary);
+  width: 60px;
+  height: 60px;
+  border-radius: var(--btn-radius);
+  background: var(--bg-navy);
+  color: var(--accent);
 }
+
 .promptTitle {
+  font-family: var(--font-display);
   font-size: var(--text-h3);
+  text-transform: uppercase;
+  margin: 0;
 }
+
 .promptText {
   font-size: var(--text-body-sm);
   color: var(--text-secondary);
-  max-width: 40ch;
+  max-width: 42ch;
+  margin: 0;
 }
 
-/* "AI-ranked" caption under the results header. */
 .aiNote {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--text-body-sm);
-  color: var(--text-secondary);
-  margin-top: calc(var(--space-3) * -1);
-  margin-bottom: var(--space-5);
+  padding: 6px 12px;
+  border-radius: var(--btn-radius);
+  background: var(--bg-surface-accent);
+  border: 1px solid var(--border-accent);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--space-4);
 }
+
 .aiNote svg {
   color: var(--accent);
 }

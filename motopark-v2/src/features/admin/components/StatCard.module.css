@@ -34,8 +34,8 @@
 
 /* Accent chips — soft-tinted, never competing with price orange semantics. */
 .navy {
-  background: var(--mp-ink-100);
-  color: var(--bg-surface-warm);
+  background: var(--bg-navy);
+  color: var(--text-on-navy);
 }
 .orange {
   background: var(--accent-soft);

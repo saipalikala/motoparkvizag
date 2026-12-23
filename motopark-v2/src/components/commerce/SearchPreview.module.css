@@ -1,232 +1,182 @@
-/* SearchPreview — tokens only. .defaultForm/.defaultIcon are used only when
-   the caller doesn't supply its own chrome (the mobile instance in Navbar
-   passes formClassName/iconClassName so it keeps its existing pill look). */
+/* SearchPreview — Translucent Header Trigger & Expanding Sunset Search Pill */
 
 .wrap {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
 }
 
-/* Icon Trigger (Search Button) */
 .iconTrigger {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  background: none;
-  color: var(--_fg, #ffffff);
-  border-radius: var(--radius-md);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.1);
+  color: var(--text-on-navy);
   cursor: pointer;
   transition:
-    background var(--dur-instant) var(--ease-out),
-    color var(--dur-base) var(--ease-out),
-    transform 0.2s var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .iconTrigger:hover {
-  background: var(--_hover, rgba(255, 255, 255, 0.12));
-  color: #ffffff;
-  transform: scale(1.05);
+  background: rgb(255 255 255 / 0.18);
+  border-color: rgb(253 233 215 / 0.45);
+  color: var(--mp-peach);
+  transform: translateY(-1px);
 }
 
-/* White Form Container & Animation */
+.iconTrigger:focus-visible {
+  outline: 2px solid var(--mp-amber-400);
+  outline-offset: 2px;
+}
+
 .whiteForm {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  height: 40px;
-  padding-inline: var(--space-3);
-  width: 250px;
-  background: #ffffff;
-  border: 1px solid #ffffff;
+  width: min(260px, 60vw);
+  height: 38px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent);
   border-radius: var(--radius-full);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  animation: expandSearch 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  transform-origin: right center;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.22);
+  overflow: hidden;
+  animation: searchExpand 160ms var(--ease-out);
 }
 
-@keyframes expandSearch {
+@keyframes searchExpand {
   from {
-    width: 40px;
-    opacity: 0;
-    transform: scaleX(0.5);
+    opacity: 0.5;
+    width: 170px;
   }
   to {
-    width: 250px;
     opacity: 1;
-    transform: scaleX(1);
+    width: min(260px, 60vw);
   }
+}
+
+.whiteIcon {
+  position: absolute;
+  left: 13px;
+  color: var(--text-accent);
+  pointer-events: none;
+  flex-shrink: 0;
 }
 
 .whiteInput {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 36px 0 38px;
+  background: transparent;
   border: none;
-  background: none;
-  font-size: var(--text-body-sm);
-  color: #0b0b0b;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 500;
-}
-
-.whiteInput:focus {
   outline: none;
 }
 
 .whiteInput::placeholder {
-  color: #666666;
+  color: var(--text-tertiary);
 }
 
-.whiteIcon {
-  color: #111111;
-  flex-shrink: 0;
-}
-
-.defaultForm {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 40px;
-  padding-inline: var(--space-3);
-  width: 200px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-full);
-  transition:
-    width var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
-}
-
-.defaultForm:focus-within {
-  width: 260px;
-  border-color: var(--input-border-focus);
-}
-
-.defaultForm input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: none;
-  font-size: var(--text-body-sm);
-  color: var(--text-primary);
-}
-
-.defaultForm input:focus {
-  outline: none;
-}
-
-.defaultForm input::placeholder {
-  color: var(--text-secondary);
-}
-
-.defaultIcon {
-  color: var(--text-secondary);
-  flex-shrink: 0;
+.whiteInput::-webkit-search-cancel-button,
+.whiteInput::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .clearBtn {
+  position: absolute;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--bg-surface-warm);
+  color: var(--text-secondary);
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: none;
-  background: rgba(0, 0, 0, 0.06);
-  color: #444444;
   cursor: pointer;
-  flex-shrink: 0;
-  border-radius: 50%;
-  transition: all 0.2s ease;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 
 .clearBtn:hover {
-  background: rgba(0, 0, 0, 0.15);
-  color: #000000;
+  background: var(--accent-soft);
+  color: var(--text-accent);
 }
 
-/* ── Dropdown (Elevated surface) ─────────────────────────────────────────────── */
 .dropdown {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   right: 0;
-  width: 340px;
-  background: var(--bg-surface-warm);
+  width: min(370px, 90vw);
+  background: var(--bg-surface);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  padding: var(--space-2);
-  z-index: 50;
-  max-height: 70vh;
-  overflow-y: auto;
-  color: var(--text-primary);
-  animation: dropdownIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes dropdownIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  padding: 6px;
+  overflow: hidden;
+  z-index: calc(var(--z-navbar) + 5);
 }
 
 .dropdownLabel {
-  font-size: var(--text-caption);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-tertiary);
-  padding: var(--space-2) var(--space-2) var(--space-1);
   margin: 0;
+  padding: 8px 10px 4px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-tertiary);
 }
 
 .dropdownHint {
-  font-size: var(--text-body-sm);
-  color: var(--text-secondary);
-  padding: var(--space-3);
   margin: 0;
+  padding: 14px 12px;
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
   text-align: center;
 }
 
 .recentRow,
 .resultRow {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  background: none;
+  gap: 10px;
+  padding: 8px 10px;
   border: none;
-  cursor: pointer;
-  text-align: left;
+  border-radius: var(--radius-md);
+  background: transparent;
   color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out);
-}
-
-.recentRow {
-  font-size: var(--text-body-sm);
-  color: var(--text-secondary);
 }
 
 .recentRow:hover,
 .resultRow:hover,
 .rowActive {
-  background: var(--bg-surface-light);
+  background: var(--bg-surface-warm);
 }
 
 .resultThumb {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-sm);
-  overflow: hidden;
+  background: var(--product-card-media-bg);
   display: grid;
   place-items: center;
-  background: var(--skeleton-base);
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .resultThumb img {
@@ -236,22 +186,22 @@
 }
 
 .resultThumbFallback {
-  font-size: 0.625rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
   color: var(--text-tertiary);
-  letter-spacing: 0.05em;
 }
 
 .resultText {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
-  flex: 1;
 }
 
 .resultName {
-  font-size: var(--text-body-sm);
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
@@ -260,38 +210,39 @@
 }
 
 .resultPrice {
-  font-size: var(--text-caption);
-  color: var(--price);
+  font-size: 0.75rem;
   font-weight: 700;
+  color: var(--price-sale);
+}
+
+.emptyState {
+  padding: 12px 10px 6px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.emptyState p {
+  margin: 0 0 8px;
 }
 
 .seeAllLink {
   display: block;
   width: 100%;
-  padding: var(--space-3) var(--space-2) var(--space-2);
-  margin-top: var(--space-1);
-  border-top: 1px solid var(--border-subtle);
-  background: none;
-  border-inline: none;
-  border-bottom: none;
-  font-size: var(--text-body-sm);
-  font-weight: 600;
-  color: var(--accent);
+  margin-top: 4px;
+  padding: 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-warm);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--text-accent);
+  text-align: center;
   cursor: pointer;
-  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .seeAllLink:hover {
-  color: var(--accent-hover);
-}
-
-.emptyState {
-  padding: var(--space-3);
-  text-align: center;
-  color: var(--text-secondary);
-}
-
-.emptyState p {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-body-sm);
+  background: var(--accent-soft);
 }

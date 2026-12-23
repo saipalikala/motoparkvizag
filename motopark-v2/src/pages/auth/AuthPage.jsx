@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Mail, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { Mail, ArrowLeft, ShieldCheck, KeyRound, UserPlus } from 'lucide-react';
 import Button from '@/components/ui/Button.jsx';
 import Field from '@/components/ui/Field.jsx';
 import GoogleSignIn from '@/features/auth/GoogleSignIn.jsx';
@@ -12,18 +12,20 @@ import styles from './AuthPage.module.css';
 const GOOGLE_ENABLED = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
 
 /**
- * AuthPage `/login` — Google Sign-In + passwordless email-code (OTP). Both hand
- * back { token, user } and are persisted by AuthContext. Redirects to
- * `?redirect=` || /account; bounces already-authed users.
+ * AuthPage `/login` — Supports Google Sign-In, One-Time Email Code (OTP),
+ * Email/Password Sign-In, and Account Creation against real backend endpoints.
  */
 export default function AuthPage() {
-  const { isAuthed, sendOtp, verifyOtp, loginWithGoogle } = useAuth();
+  const { isAuthed, sendOtp, verifyOtp, login, register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const redirectTo = params.get('redirect') || '/account';
 
-  const [step, setStep] = useState('email'); // 'email' | 'code'
+  const [mode, setMode] = useState('otp'); // 'otp' | 'password' | 'register'
+  const [otpStep, setOtpStep] = useState('email'); // 'email' | 'code'
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -32,6 +34,12 @@ export default function AuthPage() {
   useEffect(() => {
     if (isAuthed) navigate(redirectTo, { replace: true });
   }, [isAuthed, navigate, redirectTo]);
+
+  const switchMode = (next) => {
+    setMode(next);
+    setError('');
+    setInfo('');
+  };
 
   const fail = (e) => setError(e?.message || 'Something went wrong. Please try again.');
 
@@ -60,8 +68,8 @@ export default function AuthPage() {
     setLoading(true);
     try {
       await sendOtp(email.trim());
-      setStep('code');
-      setInfo(`We emailed a 6-digit code to ${email.trim()}.`);
+      setOtpStep('code');
+      setInfo(`We emailed a 6-digit login code to ${email.trim()}.`);
     } catch (err) {
       fail(err);
     } finally {
@@ -83,88 +91,237 @@ export default function AuthPage() {
     }
   };
 
+  const handlePasswordLogin = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await login({ email: email.trim(), password });
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      fail(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await register({ name: name.trim(), email: email.trim(), password });
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      fail(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className={`container section ${styles.wrap}`}>
       <Helmet>
-        <title>Sign in — MotoPark</title>
+        <title>Sign In — MotoPark</title>
         <meta name="robots" content="noindex" />
       </Helmet>
 
       <div className={styles.card}>
-        <Link to="/" className={styles.brand} aria-label="MotoPark — home">
-          <img src={logoBadge} alt="" width="40" height="40" />
-        </Link>
-        <h1 className={styles.title}>Sign in to MotoPark</h1>
-        <p className={styles.sub}>
-          Sign in to track orders, save your wishlist, and check out faster.
-        </p>
+        <div className={styles.cardHead}>
+          <Link to="/" className={styles.brand} aria-label="MotoPark Home">
+            <img src={logoBadge} alt="" width="40" height="40" />
+          </Link>
+          <p className={styles.eyebrow}>Rider Account</p>
+          <h1 className={styles.title}>
+            {mode === 'register' ? 'Create Your Account' : 'Sign In to MotoPark'}
+          </h1>
+          <p className={styles.sub}>
+            Track orders, manage saved delivery addresses, and sync your gear wishlist.
+          </p>
+        </div>
 
-        {error && <p className={styles.error} role="alert">{error}</p>}
-        {info && !error && <p className={styles.info} role="status">{info}</p>}
+        <div className={styles.tabs} role="tablist" aria-label="Sign in method">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'otp'}
+            className={`${styles.tab} ${mode === 'otp' ? styles.tabActive : ''}`}
+            onClick={() => switchMode('otp')}
+          >
+            Email Code
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'password'}
+            className={`${styles.tab} ${mode === 'password' ? styles.tabActive : ''}`}
+            onClick={() => switchMode('password')}
+          >
+            Password
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'register'}
+            className={`${styles.tab} ${mode === 'register' ? styles.tabActive : ''}`}
+            onClick={() => switchMode('register')}
+          >
+            Register
+          </button>
+        </div>
+
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+        {info && !error && (
+          <p className={styles.info} role="status">
+            {info}
+          </p>
+        )}
 
         {GOOGLE_ENABLED && (
           <>
             <GoogleSignIn onCredential={handleGoogle} onError={googleError} />
-            <div className={styles.divider}><span>or with email</span></div>
+            <div className={styles.divider}>
+              <span>or continue with email</span>
+            </div>
           </>
         )}
 
-        {step === 'email' ? (
-          <form onSubmit={requestCode} className={styles.form}>
+        {mode === 'otp' &&
+          (otpStep === 'email' ? (
+            <form onSubmit={requestCode} className={styles.form}>
+              <Field
+                id="otp-email"
+                label="Email Address"
+                type="email"
+                placeholder="you@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
+              <Button type="submit" variant="primary" size="lg" className={styles.submit} disabled={loading}>
+                <Mail size={16} strokeWidth={2} aria-hidden="true" />
+                {loading ? 'Sending Code…' : 'Email Me a Login Code'}
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={confirmCode} className={styles.form}>
+              <button
+                type="button"
+                className={styles.back}
+                onClick={() => {
+                  setOtpStep('email');
+                  setInfo('');
+                  setOtp('');
+                }}
+              >
+                <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" /> Use a different email
+              </button>
+              <Field
+                id="otp-code"
+                label="Enter 6-Digit Code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                controlClassName={styles.code}
+                placeholder="••••••"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                required
+              />
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                className={styles.submit}
+                disabled={loading || otp.length < 6}
+              >
+                {loading ? 'Verifying…' : 'Verify & Sign In'}
+              </Button>
+            </form>
+          ))}
+
+        {mode === 'password' && (
+          <form onSubmit={handlePasswordLogin} className={styles.form}>
             <Field
-              id="otp-email"
-              label="Email address"
+              id="login-email"
+              label="Email Address"
               type="email"
               placeholder="you@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
-              autoFocus
+              required
+            />
+            <Field
+              id="login-password"
+              label="Password"
+              type="password"
+              placeholder="Enter password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               required
             />
             <Button type="submit" variant="primary" size="lg" className={styles.submit} disabled={loading}>
-              <Mail size={17} strokeWidth={2} aria-hidden="true" />
-              {loading ? 'Sending…' : 'Email me a login code'}
+              <KeyRound size={16} strokeWidth={2} aria-hidden="true" />
+              {loading ? 'Signing In…' : 'Sign In'}
             </Button>
           </form>
-        ) : (
-          <form onSubmit={confirmCode} className={styles.form}>
-            <button
-              type="button"
-              className={styles.back}
-              onClick={() => { setStep('email'); setInfo(''); setOtp(''); }}
-            >
-              <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" /> Use a different email
-            </button>
+        )}
+
+        {mode === 'register' && (
+          <form onSubmit={handleRegister} className={styles.form}>
             <Field
-              id="otp-code"
-              label="Enter the 6-digit code"
+              id="reg-name"
+              label="Full Name"
               type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              controlClassName={styles.code}
-              placeholder="••••••"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-              autoFocus
+              placeholder="Rider name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
               required
             />
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              className={styles.submit}
-              disabled={loading || otp.length < 6}
-            >
-              {loading ? 'Verifying…' : 'Verify & sign in'}
+            <Field
+              id="reg-email"
+              label="Email Address"
+              type="email"
+              placeholder="you@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+            <Field
+              id="reg-password"
+              label="Password (min 6 chars)"
+              type="password"
+              placeholder="Create a password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              minLength={6}
+              required
+            />
+            <Button type="submit" variant="primary" size="lg" className={styles.submit} disabled={loading}>
+              <UserPlus size={16} strokeWidth={2} aria-hidden="true" />
+              {loading ? 'Creating Account…' : 'Create Account'}
             </Button>
           </form>
         )}
 
         <p className={styles.assurance}>
-          <ShieldCheck size={14} strokeWidth={1.9} aria-hidden="true" />
-          Google or a one-time email code — no password to remember.
+          <ShieldCheck size={14} strokeWidth={2} aria-hidden="true" />
+          Encrypted session · No spam, ever
         </p>
 
         <p className={styles.legal}>

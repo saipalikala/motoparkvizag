@@ -1,28 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronRight, ShieldCheck } from 'lucide-react';
 import HeroContent from './hero/HeroContent.jsx';
 import HeroStage from './hero/HeroStage.jsx';
 import HeroMobilePurchaseBar from './hero/HeroMobilePurchaseBar.jsx';
+import ProductDetailsDock from './ProductDetailsDock.jsx';
 import styles from './ProductHero.module.css';
 
-/** Map product category/brand to reusable MotoPark V2 semantic hero theme classes */
-function getHeroThemeClass(category = '', brand = '') {
-  const cat = (category + ' ' + brand).toLowerCase();
-  if (cat.includes('helmet') || cat.includes('agv') || cat.includes('axor')) {
-    return styles.heroThemeHelmet;
-  }
-  if (cat.includes('luggage') || cat.includes('bag') || cat.includes('shad')) {
-    return styles.heroThemeLuggage;
-  }
-  if (cat.includes('jacket') || cat.includes('apparel') || cat.includes('riding')) {
-    return styles.heroThemeApparel;
-  }
-  if (cat.includes('part') || cat.includes('exhaust') || cat.includes('performance')) {
-    return styles.heroThemePerformance;
-  }
-  return styles.heroThemeAccessories;
-}
-
+/**
+ * ProductHero — Dribbble Symmetric 3-Column Editorial Showcase:
+ * Left spec/story dock · Center Sandstone studio canvas · Right floating buy panel.
+ */
 export default function ProductHero({
   product,
   colorIdx,
@@ -49,12 +37,19 @@ export default function ProductHero({
 }) {
   const [copied, setCopied] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(false);
+  const [descExpanded, setDescExpanded] = useState(false);
   const actionBlockRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
-  const themeClass = getHeroThemeClass(product.category, product.brand);
   const isWish = wishHas(product.id);
+  const badgeLabel = product.featured
+    ? 'Best Seller'
+    : product.newArrival
+      ? 'New Arrival'
+      : product.trending
+        ? 'Trending'
+        : '';
 
-  // IntersectionObserver to reveal sticky mobile purchase bar when main action block scrolls off-screen
   useEffect(() => {
     const el = actionBlockRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -70,6 +65,10 @@ export default function ProductHero({
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    return () => window.clearTimeout(copyTimerRef.current);
+  }, []);
+
   const handleShare = async () => {
     if (navigator.share) {
       try {
@@ -79,39 +78,84 @@ export default function ProductHero({
           url: window.location.href,
         });
       } catch {
-        // Fallback
+        // cancelled
       }
-    } else {
-      navigator.clipboard.writeText(window.location.href);
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(window.location.href).catch(() => {});
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     }
   };
 
+  const descText = product.description || '';
+  const isLongDesc = descText.length > 160;
+
   return (
     <section className={styles.heroContainer}>
-      {/* ── Breadcrumb Navigation ──────────────────────────────── */}
       <nav className={styles.crumb} aria-label="Breadcrumb">
         <Link to="/">Home</Link>
-        <span aria-hidden="true">/</span>
+        <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
         <Link to="/store">Store</Link>
-        <span aria-hidden="true">/</span>
+        {product.category && (
+          <>
+            <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
+            <Link to={`/store?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
+          </>
+        )}
+        <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />
         <span className={styles.crumbCurrent}>{product.name}</span>
       </nav>
 
-      {/* ── Mobile-First & Desktop Editorial Showcase Grid ────── */}
       <div className={styles.heroGrid}>
-        {/* Hero Stage: Placed first on mobile (<1024px) via CSS grid order, second on desktop (≥1024px) */}
+        {/* Left Editorial Spec & Description Dock (stacks smoothly below buy box on mobile) */}
+        <div className={styles.leftDock}>
+          {product.brand && (
+            <div className={styles.authSeal}>
+              <span className={styles.authSealIcon}>
+                <ShieldCheck size={16} strokeWidth={2.2} aria-hidden="true" />
+              </span>
+              <div>
+                <strong>{product.brand}</strong>
+                <span>100% Genuine Authorized Gear</span>
+              </div>
+            </div>
+          )}
+
+          {descText && (
+            <div className={styles.descWrapper}>
+              <h2 className={styles.dockHeading}>Rider Brief</h2>
+              <p className={`${styles.description} ${!descExpanded && isLongDesc ? styles.descClamped : ''}`}>
+                {descText}
+              </p>
+              {isLongDesc && (
+                <button
+                  type="button"
+                  className={styles.readMoreBtn}
+                  onClick={() => setDescExpanded(!descExpanded)}
+                  aria-expanded={descExpanded}
+                >
+                  {descExpanded ? 'Show less' : 'Read more'}
+                </button>
+              )}
+            </div>
+          )}
+
+          <ProductDetailsDock product={product} />
+        </div>
+
+        {/* Center Sandstone Gallery Canvas */}
         <HeroStage
           productName={product.name}
           images={images}
           imageSrc={images[imgIdx]}
           imgIdx={imgIdx}
           setImgIdx={setImgIdx}
-          themeClass={themeClass}
+          badge={badgeLabel}
+          inStock={variantInStock}
         />
 
-        {/* Hero Content */}
+        {/* Right Floating Pure-White Buy Box */}
         <HeroContent
           product={product}
           colorIdx={colorIdx}
@@ -138,7 +182,6 @@ export default function ProductHero({
         />
       </div>
 
-      {/* ── Mobile Sticky Purchase Bar ──────────────────────────── */}
       <HeroMobilePurchaseBar
         product={product}
         variant={variant}
