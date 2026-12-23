@@ -40,21 +40,12 @@ export default function Store() {
         lead="Helmets, riding gear, luggage and parts. Filter by category or brand — all sourced direct, no fakes, ever."
       />
 
-      <section style={{ padding: 'var(--sp-8) 0 var(--sp-11)' }}>
-        <div
-          className="container"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(220px, 260px) minmax(0, 1fr)',
-            gap: 'var(--sp-8)',
-            alignItems: 'start',
-          }}
-        >
+      <section className="mp-section" style={{ padding: 'var(--sp-8) 0 var(--sp-11)' }}>
+        <div className="container mp-store">
           {/* ---- Filter rail ---- */}
           <aside
+            className="mp-side-sticky"
             style={{
-              position: 'sticky',
-              top: 'calc(var(--sp-8) + var(--sp-5))',
               display: 'grid',
               gap: 'var(--sp-7)',
             }}
@@ -95,6 +86,8 @@ export default function Store() {
                 marginBottom: 'var(--sp-6)',
                 paddingBottom: 'var(--sp-4)',
                 borderBottom: '1px solid var(--border)',
+                gap: 'var(--sp-3)',
+                flexWrap: 'wrap',
               }}
             >
               <div className="caption">
@@ -129,6 +122,7 @@ export default function Store() {
               <EmptyState onReset={() => { setCats(new Set()); setBnds(new Set()); }} />
             ) : (
               <div
+                className="mp-product-grid"
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
@@ -153,7 +147,7 @@ function FilterGroup({ label, options, selected, onToggle }) {
   return (
     <div>
       <div className="caption" style={{ marginBottom: 'var(--sp-4)' }}>{label}</div>
-      <div style={{ display: 'grid', gap: 'var(--sp-3)' }}>
+      <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
         {options.map((o) => {
           const active = selected.has(o.key);
           return (
@@ -161,14 +155,16 @@ function FilterGroup({ label, options, selected, onToggle }) {
               key={o.key}
               onClick={() => onToggle(o.key)}
               style={{
-                textAlign: 'left',
-                padding: '8px var(--sp-3)',
+                padding: '8px var(--sp-4)',
                 border: '1px solid',
                 borderColor: active ? 'var(--accent)' : 'var(--border)',
                 background: active ? 'rgba(255, 75, 31, 0.08)' : 'transparent',
                 color: active ? 'var(--fg)' : 'var(--fg-muted)',
-                borderRadius: '2px',
-                fontSize: 'var(--fs-body)',
+                borderRadius: '999px',
+                fontSize: 'var(--fs-caption)',
+                letterSpacing: 'var(--tr-caption)',
+                textTransform: 'uppercase',
+                fontWeight: 500,
                 transition: 'all var(--dur-fast) var(--ease-out)',
               }}
             >

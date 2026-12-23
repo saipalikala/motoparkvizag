@@ -1,17 +1,27 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowUpRight, Check, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowUpRight, Check, Heart, ShieldCheck, Truck } from 'lucide-react';
 import Reveal from '../components/motion/Reveal.jsx';
 import ProductCard from '../components/commerce/ProductCard.jsx';
 import { products } from '../data/mock.js';
 import { formatPrice } from '../lib/format.js';
+import { useCart } from '../contexts/CartContext.jsx';
+import { useWishlist } from '../contexts/WishlistContext.jsx';
+import { useToast } from '../contexts/ToastContext.jsx';
+
+const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
 export default function Product() {
   const { id } = useParams();
   const product = products.find((p) => p.id === id);
+  const { add } = useCart();
+  const { has, toggle } = useWishlist();
+  const toast = useToast();
+  const [size, setSize] = useState('M');
 
   if (!product) {
     return (
-      <section style={{ padding: 'calc(var(--sp-11) + var(--sp-7)) 0 var(--sp-11)' }}>
+      <section className="mp-section mp-page-hero">
         <div className="container" style={{ display: 'grid', gap: 'var(--sp-5)' }}>
           <div className="caption" style={{ color: 'var(--accent)' }}>404</div>
           <h1 style={{ fontSize: 'var(--fs-display-l)', letterSpacing: 'var(--tr-display-l)' }}>
@@ -26,24 +36,28 @@ export default function Product() {
   }
 
   const related = products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 3);
+  const liked = has(product.id);
+
+  const onAdd = () => {
+    add(product, size, 1);
+    toast(`Added ${product.name} (${size})`);
+  };
+
+  const onWishlist = () => {
+    toggle(product.id);
+    toast(liked ? 'Removed from wishlist' : 'Added to wishlist');
+  };
 
   return (
     <>
       <section
+        className="mp-section mp-page-hero"
         style={{
           padding: 'calc(var(--sp-11) + var(--sp-7)) 0 var(--sp-11)',
           borderBottom: '1px solid var(--border)',
         }}
       >
-        <div
-          className="container"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr)',
-            gap: 'var(--sp-8)',
-            alignItems: 'start',
-          }}
-        >
+        <div className="container mp-split-media">
           <Reveal>
             <div
               style={{
@@ -61,7 +75,7 @@ export default function Product() {
             </div>
           </Reveal>
 
-          <div style={{ display: 'grid', gap: 'var(--sp-5)', position: 'sticky', top: 'var(--sp-8)' }}>
+          <div className="mp-side-sticky" style={{ display: 'grid', gap: 'var(--sp-5)' }}>
             <Reveal>
               <div className="caption" style={{ color: 'var(--accent)' }}>{product.brand}</div>
             </Reveal>
@@ -93,6 +107,7 @@ export default function Product() {
                   paddingBlock: 'var(--sp-4)',
                   borderTop: '1px solid var(--border)',
                   borderBottom: '1px solid var(--border)',
+                  flexWrap: 'wrap',
                 }}
               >
                 <span
@@ -121,40 +136,54 @@ export default function Product() {
             <Reveal delay={0.2}>
               <div style={{ display: 'grid', gap: 'var(--sp-3)' }}>
                 <div className="caption">Size</div>
-                <div style={{ display: 'flex', gap: 'var(--sp-2)' }}>
-                  {['S', 'M', 'L', 'XL', 'XXL'].map((s) => (
-                    <button
-                      key={s}
-                      style={{
-                        width: 48,
-                        height: 48,
-                        border: '1px solid var(--border-strong)',
-                        borderRadius: '2px',
-                        color: 'var(--fg)',
-                        transition: 'all var(--dur-fast) var(--ease-out)',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = 'var(--accent)';
-                        e.currentTarget.style.color = 'var(--accent)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = 'var(--border-strong)';
-                        e.currentTarget.style.color = 'var(--fg)';
-                      }}
-                    >
-                      {s}
-                    </button>
-                  ))}
+                <div style={{ display: 'flex', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
+                  {SIZES.map((s) => {
+                    const active = size === s;
+                    return (
+                      <button
+                        key={s}
+                        onClick={() => setSize(s)}
+                        aria-pressed={active}
+                        style={{
+                          width: 48,
+                          height: 48,
+                          border: '1px solid',
+                          borderColor: active ? 'var(--accent)' : 'var(--border-strong)',
+                          background: active ? 'rgba(255, 75, 31, 0.08)' : 'transparent',
+                          color: active ? 'var(--fg)' : 'var(--fg-muted)',
+                          borderRadius: '2px',
+                          transition: 'all var(--dur-fast) var(--ease-out)',
+                        }}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </Reveal>
 
             <Reveal delay={0.25}>
-              <div style={{ display: 'flex', gap: 'var(--sp-3)' }}>
-                <button className="btn btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
+              <div style={{ display: 'flex', gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
+                <button
+                  className="btn btn-primary"
+                  style={{ flex: '1 1 160px', justifyContent: 'center' }}
+                  onClick={onAdd}
+                >
                   Add to cart
                 </button>
-                <button className="btn btn-ghost">Wishlist</button>
+                <button
+                  className="btn btn-ghost"
+                  onClick={onWishlist}
+                  aria-pressed={liked}
+                  style={{
+                    borderColor: liked ? 'var(--accent)' : undefined,
+                    color: liked ? 'var(--accent)' : undefined,
+                  }}
+                >
+                  <Heart size={16} strokeWidth={1.5} fill={liked ? 'currentColor' : 'none'} />
+                  {liked ? 'Wishlisted' : 'Wishlist'}
+                </button>
               </div>
             </Reveal>
 
@@ -181,7 +210,7 @@ export default function Product() {
       </section>
 
       {related.length > 0 && (
-        <section style={{ padding: 'var(--sp-11) 0' }}>
+        <section className="mp-section" style={{ padding: 'var(--sp-11) 0' }}>
           <div className="container" style={{ display: 'grid', gap: 'var(--sp-7)' }}>
             <Reveal>
               <h2
@@ -194,6 +223,7 @@ export default function Product() {
               </h2>
             </Reveal>
             <div
+              className="mp-product-grid"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',

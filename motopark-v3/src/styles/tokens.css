@@ -14,7 +14,9 @@
   --border-strong: rgba(250, 249, 246, 0.16);
 
   /* ---- Type scale (clamp-based, fluid) ---- */
-  --fs-wordmark: clamp(96px, 20vw, 280px);
+  /* Sized for 8 chars ("MOTOPARK") to fit at all viewports without clipping.
+     Snapa's "Snapa" has 5 chars so it can go bigger; ours stays tighter. */
+  --fs-wordmark: clamp(56px, 15vw, 200px);
   --fs-display-xl: clamp(48px, 9vw, 128px);
   --fs-display-l: clamp(36px, 6vw, 72px);
   --fs-display-m: clamp(28px, 4vw, 44px);
@@ -62,6 +64,7 @@
 
   /* ---- Fonts ---- */
   --font-display: 'General Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display-alt: 'Sakana', 'General Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 

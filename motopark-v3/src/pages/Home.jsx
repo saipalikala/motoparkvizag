@@ -1,14 +1,42 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
+
+const IgIcon = (props) => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+  </svg>
+);
 import Reveal from '../components/motion/Reveal.jsx';
 import ProgressiveList from '../components/motion/ProgressiveList.jsx';
 import StickyMedia from '../components/motion/StickyMedia.jsx';
-import ProductCard from '../components/commerce/ProductCard.jsx';
-import { categories, featuredProduct, brands } from '../data/mock.js';
+import MuseAbstract from '../components/assistant/MuseAbstract.jsx';
+import { categories, featuredProduct, brands, products } from '../data/mock.js';
 import { formatPrice } from '../lib/format.js';
 
-const wordmark = 'MOTOPARK'.split('');
+function ChatBubble({ side, children }) {
+  const isUser = side === 'user';
+  return (
+    <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' }}>
+      <div
+        style={{
+          maxWidth: '85%',
+          padding: 'var(--sp-3) var(--sp-4)',
+          background: isUser ? 'var(--accent)' : 'var(--bg)',
+          color: isUser ? 'var(--bg)' : 'var(--fg)',
+          borderRadius: 12,
+          border: isUser ? 'none' : '1px solid var(--border)',
+          fontSize: 'var(--fs-body)',
+          lineHeight: 1.5,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 const characteristics = [
   { title: 'Genuine gear only' },
@@ -20,90 +48,89 @@ const characteristics = [
 export default function Home() {
   return (
     <>
-      {/* ---- Hero ---- */}
+      {/* ---- Hero: full-bleed cinematic image + overlay copy ---- */}
       <section
         style={{
           minHeight: '100vh',
+          position: 'relative',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          position: 'relative',
-          padding: 'var(--sp-11) 0 var(--sp-8)',
+          justifyContent: 'flex-end',
+          overflow: 'hidden',
+          marginTop: 'calc(-1 * var(--sp-8))',
+          paddingBottom: 'var(--sp-9)',
         }}
       >
-        <div className="container" style={{ display: 'grid', gap: 'var(--sp-7)' }}>
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={{
-              hidden: {},
-              show: { transition: { staggerChildren: 0.03 } },
-            }}
+        {/* Background image */}
+        <motion.div
+          initial={{ scale: 1.08, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: 'url(/hero.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            zIndex: 0,
+          }}
+          aria-hidden
+        />
+        {/* Gradient scrim — dark at bottom for copy readability, slight dark at top for nav */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'linear-gradient(to top, rgba(10, 14, 18, 0.95) 0%, rgba(10, 14, 18, 0.45) 45%, rgba(10, 14, 18, 0.0) 70%, rgba(10, 14, 18, 0.55) 100%)',
+            zIndex: 1,
+          }}
+          aria-hidden
+        />
+
+        <div className="container" style={{ position: 'relative', zIndex: 2, display: 'grid', gap: 'var(--sp-6)' }}>
+          <motion.h1
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
             style={{
-              display: 'flex',
-              fontFamily: 'var(--font-display)',
-              fontWeight: 600,
-              fontSize: 'var(--fs-wordmark)',
-              lineHeight: 0.85,
-              letterSpacing: 'var(--tr-wordmark)',
-              overflow: 'hidden',
+              fontFamily: 'var(--font-display-alt)',
+              fontSize: 'var(--fs-display-m)',
+              letterSpacing: 'var(--tr-display-m)',
+              maxWidth: '16ch',
+              lineHeight: 1.05,
             }}
-            aria-label="MotoPark"
           >
-            {wordmark.map((ch, i) => (
-              <motion.span
-                key={i}
-                variants={{
-                  hidden: { y: '100%', opacity: 0 },
-                  show: { y: 0, opacity: 1, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } },
-                }}
-                style={{ display: 'inline-block' }}
-              >
-                {ch}
-              </motion.span>
-            ))}
-          </motion.div>
+            Gear worth the ride.
+          </motion.h1>
 
-          <Reveal delay={0.4}>
-            <div className="caption" style={{ color: 'var(--accent)' }}>
-              Est. 2020 · Vizag → Pan-India
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.55}>
-            <h1
-              style={{
-                fontSize: 'var(--fs-display-l)',
-                letterSpacing: 'var(--tr-display-l)',
-                maxWidth: '18ch',
-              }}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            style={{ display: 'flex', gap: 'var(--sp-3)', flexWrap: 'wrap' }}
+          >
+            <Link
+              to="/store"
+              className="btn btn-primary"
+              style={{ padding: '10px var(--sp-4)', fontSize: 'var(--fs-caption)', letterSpacing: 'var(--tr-caption)', textTransform: 'uppercase' }}
             >
-              Gear worth the ride.
-            </h1>
-          </Reveal>
-
-          <Reveal delay={0.7}>
-            <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-body-l)', maxWidth: '54ch' }}>
-              Helmets, riding gear, luggage and parts — genuine brands only, picked by riders and
-              shipped from Visakhapatnam across India.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.85}>
-            <div style={{ display: 'flex', gap: 'var(--sp-4)', flexWrap: 'wrap' }}>
-              <Link to="/store" className="btn btn-primary">
-                Shop the gear <ArrowUpRight size={18} strokeWidth={1.5} />
-              </Link>
-              <Link to="/collections" className="btn btn-ghost">
-                Browse collections
-              </Link>
-            </div>
-          </Reveal>
+              Shop the gear <ArrowUpRight size={14} strokeWidth={1.5} />
+            </Link>
+            <Link
+              to="/collections"
+              className="btn btn-ghost"
+              style={{ padding: '10px var(--sp-4)', fontSize: 'var(--fs-caption)', letterSpacing: 'var(--tr-caption)', textTransform: 'uppercase' }}
+            >
+              Browse collections
+            </Link>
+          </motion.div>
         </div>
       </section>
 
       {/* ---- Characteristics ---- */}
       <section
+        className="mp-section"
         style={{
           padding: 'var(--sp-11) 0',
           borderTop: '1px solid var(--border)',
@@ -116,8 +143,9 @@ export default function Home() {
           <Reveal>
             <h2
               style={{
-                fontSize: 'var(--fs-display-xl)',
-                letterSpacing: 'var(--tr-display-xl)',
+                fontFamily: 'var(--font-display-alt)',
+                fontSize: 'var(--fs-display-l)',
+                letterSpacing: 'var(--tr-display-l)',
                 maxWidth: '16ch',
               }}
             >
@@ -128,8 +156,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---- Category showcase: Snapa sticky-media pattern ---- */}
-      <section style={{ padding: 'var(--sp-11) 0 var(--sp-9)', borderTop: '1px solid var(--border)' }}>
+      {/* ---- Category showcase ---- */}
+      <section
+        className="mp-section"
+        style={{ padding: 'var(--sp-11) 0 var(--sp-9)', borderTop: '1px solid var(--border)' }}
+      >
         <div className="container" style={{ display: 'grid', gap: 'var(--sp-8)' }}>
           <Reveal>
             <div className="caption" style={{ color: 'var(--accent)' }}>Shop by category</div>
@@ -137,8 +168,9 @@ export default function Home() {
           <Reveal>
             <h2
               style={{
-                fontSize: 'var(--fs-display-xl)',
-                letterSpacing: 'var(--tr-display-xl)',
+                fontFamily: 'var(--font-display-alt)',
+                fontSize: 'var(--fs-display-l)',
+                letterSpacing: 'var(--tr-display-l)',
                 maxWidth: '18ch',
               }}
             >
@@ -148,14 +180,11 @@ export default function Home() {
         </div>
 
         <div className="container" style={{ marginTop: 'var(--sp-9)' }}>
-          <StickyMedia image={categories[0].image} alt={categories[0].title}>
+          <StickyMedia image="/showroom.jpg" alt="MotoPark showroom in Visakhapatnam">
             {categories.map((c, i) => (
               <Reveal key={c.slug} delay={i * 0.05}>
                 <div style={{ display: 'grid', gap: 'var(--sp-4)' }}>
-                  <div
-                    className="micro"
-                    style={{ color: 'var(--accent)' }}
-                  >
+                  <div className="micro" style={{ color: 'var(--accent)' }}>
                     {String(i + 1).padStart(2, '0')} · {c.title}
                   </div>
                   <h3
@@ -191,23 +220,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---- Featured product: Snapa "Big Prints" equivalent ---- */}
+      {/* ---- Featured product ---- */}
       <section
+        className="mp-section"
         style={{
           padding: 'var(--sp-11) 0',
           borderTop: '1px solid var(--border)',
           background: 'var(--bg-elev)',
         }}
       >
-        <div
-          className="container"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-            gap: 'var(--sp-8)',
-            alignItems: 'center',
-          }}
-        >
+        <div className="container mp-split-equal">
           <Reveal>
             <div
               style={{
@@ -235,9 +257,10 @@ export default function Home() {
             <Reveal delay={0.1}>
               <h2
                 style={{
-                  fontSize: 'var(--fs-display-xl)',
-                  letterSpacing: 'var(--tr-display-xl)',
-                  lineHeight: 0.9,
+                  fontFamily: 'var(--font-display-alt)',
+                  fontSize: 'var(--fs-display-l)',
+                  letterSpacing: 'var(--tr-display-l)',
+                  lineHeight: 0.95,
                 }}
               >
                 {featuredProduct.name}.
@@ -249,7 +272,7 @@ export default function Home() {
               </p>
             </Reveal>
             <Reveal delay={0.3}>
-              <div style={{ display: 'flex', gap: 'var(--sp-4)', alignItems: 'baseline' }}>
+              <div style={{ display: 'flex', gap: 'var(--sp-4)', alignItems: 'baseline', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: 'var(--fs-display-m)', fontWeight: 500 }}>
                   {formatPrice(featuredProduct.price)}
                 </span>
@@ -267,7 +290,7 @@ export default function Home() {
               </div>
             </Reveal>
             <Reveal delay={0.4}>
-              <div style={{ display: 'flex', gap: 'var(--sp-3)' }}>
+              <div style={{ display: 'flex', gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
                 <Link to={`/product/${featuredProduct.id}`} className="btn btn-primary">
                   View product <ArrowUpRight size={18} strokeWidth={1.5} />
                 </Link>
@@ -280,80 +303,177 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---- MotoBuddy AI assistant teaser ---- */}
-      <section style={{ padding: 'var(--sp-11) 0', borderTop: '1px solid var(--border)' }}>
-        <div className="container" style={{ display: 'grid', gap: 'var(--sp-8)' }}>
-          <Reveal>
-            <div
-              className="caption"
-              style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}
-            >
-              <Sparkles size={14} strokeWidth={1.5} /> MotoBuddy · AI shopping assistant
-            </div>
-          </Reveal>
-          <Reveal>
-            <h2
-              style={{
-                fontSize: 'var(--fs-display-xl)',
-                letterSpacing: 'var(--tr-display-xl)',
-                maxWidth: '18ch',
-              }}
-            >
-              Ask for what you need.
-            </h2>
-          </Reveal>
-          <Reveal>
-            <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-body-l)', maxWidth: '58ch' }}>
-              &ldquo;Something to keep my gear dry in the rain&rdquo; — MotoBuddy understands plain language,
-              searches live stock, checks fitment on your bike, and won&rsquo;t recommend what&rsquo;s out of
-              stock. Grounded answers, no made-up prices.
-            </p>
-          </Reveal>
-          <Reveal>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                gap: 'var(--sp-5)',
-                marginTop: 'var(--sp-5)',
-              }}
-            >
-              {[
-                ['Natural language search', 'Describe the ride, not the SKU.'],
-                ['Live stock + fitment', 'Every answer traces to a real DB call.'],
-                ['Identity-gated orders', 'Order status only on verified phone/email.'],
-              ].map(([title, body], i) => (
-                <Reveal key={title} delay={i * 0.05}>
+      {/* ---- MotoBuddy ---- */}
+      <section className="mp-section" style={{ padding: 'var(--sp-11) 0', borderTop: '1px solid var(--border)' }}>
+        <div className="container mp-split-equal">
+          <div style={{ display: 'grid', gap: 'var(--sp-5)', alignContent: 'start' }}>
+            <Reveal>
+              <div
+                className="caption"
+                style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}
+              >
+                <Sparkles size={14} strokeWidth={1.5} /> MotoBuddy · AI shopping assistant
+              </div>
+            </Reveal>
+            <Reveal>
+              <h2
+                style={{
+                  fontFamily: 'var(--font-display-alt)',
+                  fontSize: 'var(--fs-display-l)',
+                  letterSpacing: 'var(--tr-display-l)',
+                  maxWidth: '14ch',
+                }}
+              >
+                Ask for what you need.
+              </h2>
+            </Reveal>
+            <Reveal>
+              <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-body-l)', maxWidth: '48ch' }}>
+                MotoBuddy understands plain language, searches live stock, checks fitment on your bike,
+                and won&rsquo;t recommend what&rsquo;s out of stock. Grounded answers, no made-up prices.
+              </p>
+            </Reveal>
+            <Reveal>
+              <ul
+                style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: 0,
+                  display: 'grid',
+                  gap: 'var(--sp-3)',
+                  color: 'var(--fg-muted)',
+                  marginTop: 'var(--sp-3)',
+                }}
+              >
+                {[
+                  'Describe the ride, not the SKU',
+                  'Every answer traces to a real DB call',
+                  'Order status only on verified phone/email',
+                ].map((line) => (
+                  <li key={line} style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--sp-3)' }}>
+                    <span style={{ color: 'var(--accent)' }}>—</span>{line}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+
+          {/* Muse-style AI abstract with chat mockup floating over it */}
+          <Reveal delay={0.1}>
+            <div style={{ position: 'relative' }}>
+              <MuseAbstract height={520} />
+
+              {/* Floating chat card */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 'var(--sp-5)',
+                  background: 'rgba(17, 22, 28, 0.78)',
+                  backdropFilter: 'blur(20px)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: '4px',
+                  overflow: 'hidden',
+                  boxShadow: '0 40px 80px rgba(0, 0, 0, 0.5)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--sp-3)',
+                    padding: 'var(--sp-4) var(--sp-5)',
+                    borderBottom: '1px solid var(--border)',
+                  }}
+                >
                   <div
                     style={{
-                      padding: 'var(--sp-5)',
-                      border: '1px solid var(--border)',
-                      borderRadius: '2px',
-                      display: 'grid',
-                      gap: 'var(--sp-3)',
-                      minHeight: '160px',
+                      width: 32, height: 32, borderRadius: '50%',
+                      background: 'var(--accent)', color: 'var(--bg)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}
                   >
-                    <div
-                      style={{
-                        fontSize: 'var(--fs-heading)',
-                        fontWeight: 500,
-                        letterSpacing: 'var(--tr-heading)',
-                      }}
-                    >
-                      {title}
-                    </div>
-                    <div style={{ color: 'var(--fg-muted)' }}>{body}</div>
+                    <Sparkles size={14} strokeWidth={1.75} />
                   </div>
-                </Reveal>
-              ))}
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 500, fontSize: 'var(--fs-body)' }}>MotoBuddy</div>
+                    <div className="micro" style={{ color: 'var(--fg-dim)' }}>Online · grounded in live stock</div>
+                  </div>
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#44d884' }} />
+                </div>
+
+                <div style={{ padding: 'var(--sp-5)', display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)', flex: 1, overflow: 'hidden' }}>
+                  <ChatBubble side="user">Something to keep my gear dry in the rain</ChatBubble>
+                  <ChatBubble side="assistant">
+                    For the rain, here are 2 options we have in stock right now:
+                  </ChatBubble>
+                  <div style={{ display: 'grid', gap: 'var(--sp-2)' }}>
+                    {products.filter((p) => p.category === 'riding-gear' || p.category === 'luggage').slice(0, 2).map((p) => (
+                      <div
+                        key={p.id}
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: '40px 1fr auto',
+                          gap: 'var(--sp-3)',
+                          alignItems: 'center',
+                          padding: 'var(--sp-3)',
+                          border: '1px solid var(--border)',
+                          borderRadius: '4px',
+                          background: 'rgba(10, 14, 18, 0.6)',
+                        }}
+                      >
+                        <div style={{ width: 40, height: 40, overflow: 'hidden', background: 'var(--bg)' }}>
+                          <img src={p.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div className="micro" style={{ color: 'var(--fg-dim)' }}>{p.brand}</div>
+                          <div style={{ fontSize: 'var(--fs-body)', fontWeight: 500 }}>{p.name}</div>
+                        </div>
+                        <div style={{ fontWeight: 500, fontSize: 'var(--fs-caption)' }}>{formatPrice(p.price)}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    padding: 'var(--sp-3) var(--sp-4)',
+                    borderTop: '1px solid var(--border)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--sp-3)',
+                  }}
+                >
+                  <div
+                    style={{
+                      flex: 1, padding: '10px var(--sp-4)',
+                      border: '1px solid var(--border-strong)',
+                      borderRadius: 999,
+                      color: 'var(--fg-dim)',
+                      fontSize: 'var(--fs-body)',
+                    }}
+                  >
+                    Ask MotoBuddy…
+                  </div>
+                  <div
+                    style={{
+                      width: 36, height: 36, borderRadius: '50%',
+                      background: 'var(--accent)', color: 'var(--bg)',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    }}
+                  >
+                    <ArrowUpRight size={14} strokeWidth={1.75} />
+                  </div>
+                </div>
+              </div>
             </div>
           </Reveal>
         </div>
       </section>
 
       {/* ---- Brand strip ---- */}
-      <section style={{ padding: 'var(--sp-9) 0', borderTop: '1px solid var(--border)' }}>
+      <section className="mp-section" style={{ padding: 'var(--sp-9) 0', borderTop: '1px solid var(--border)' }}>
         <div className="container" style={{ display: 'grid', gap: 'var(--sp-6)' }}>
           <Reveal>
             <div className="caption" style={{ color: 'var(--accent)' }}>
@@ -368,22 +488,36 @@ export default function Home() {
                 borderTop: '1px solid var(--border)',
               }}
             >
-              {brands.map((b, i) => (
+              {brands.map((b) => (
                 <Link
                   key={b.slug}
                   to={`/brand/${b.slug}`}
+                  title={b.name}
+                  aria-label={b.name}
                   style={{
-                    padding: 'var(--sp-6) var(--sp-4)',
+                    padding: 'var(--sp-7) var(--sp-4)',
                     borderBottom: '1px solid var(--border)',
-                    borderRight: i % 3 !== 2 ? '1px solid var(--border)' : 'none',
-                    fontSize: 'var(--fs-display-m)',
-                    fontWeight: 500,
-                    letterSpacing: 'var(--tr-display-m)',
-                    color: 'var(--fg)',
-                    transition: 'color var(--dur-fast) var(--ease-out)',
+                    borderRight: '1px solid var(--border)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minHeight: 120,
                   }}
                 >
-                  {b.name}
+                  <img
+                    src={b.logo}
+                    alt={b.name}
+                    loading="lazy"
+                    style={{
+                      maxHeight: 48,
+                      maxWidth: '100%',
+                      objectFit: 'contain',
+                      filter: 'grayscale(1) brightness(1.4) opacity(0.65)',
+                      transition: 'filter var(--dur-med) var(--ease-out)',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.filter = 'grayscale(0) brightness(1) opacity(1)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.filter = 'grayscale(1) brightness(1.4) opacity(0.65)')}
+                  />
                 </Link>
               ))}
             </div>
@@ -391,14 +525,132 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---- Closing ---- */}
-      <section style={{ padding: 'var(--sp-11) 0' }}>
+      {/* ---- Instagram grid ---- */}
+      <section className="mp-section" style={{ padding: 'var(--sp-9) 0', borderTop: '1px solid var(--border)' }}>
         <div className="container" style={{ display: 'grid', gap: 'var(--sp-6)' }}>
+          <Reveal>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                flexWrap: 'wrap',
+                gap: 'var(--sp-3)',
+              }}
+            >
+              <div>
+                <div className="caption" style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <IgIcon /> @motoparkvizag
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-display-alt)',
+                    fontSize: 'var(--fs-display-m)',
+                    letterSpacing: 'var(--tr-display-m)',
+                    marginTop: 'var(--sp-3)',
+                  }}
+                >
+                  From the shop floor.
+                </div>
+              </div>
+              <a
+                href="https://instagram.com/motoparkvizag"
+                target="_blank"
+                rel="noreferrer"
+                className="caption"
+                style={{ color: 'var(--fg)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}
+              >
+                Follow <ArrowUpRight size={14} strokeWidth={1.5} />
+              </a>
+            </div>
+          </Reveal>
+
+          <Reveal>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gap: 'var(--sp-3)',
+              }}
+            >
+              {[1, 2, 3, 4].map((n) => (
+                <a
+                  key={n}
+                  href="https://instagram.com/motoparkvizag"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    aspectRatio: '1 / 1',
+                    overflow: 'hidden',
+                    borderRadius: 2,
+                    background: 'var(--bg-elev)',
+                    position: 'relative',
+                    display: 'block',
+                  }}
+                >
+                  <img
+                    src={`/insta/${n}.jpg`}
+                    alt={`MotoPark Instagram ${n}`}
+                    loading="lazy"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      transition: 'transform var(--dur-slow) var(--ease-out)',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
+                    onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                  />
+                </a>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ---- Closing — full-bleed shop photo ---- */}
+      <section
+        style={{
+          position: 'relative',
+          minHeight: '70vh',
+          display: 'flex',
+          alignItems: 'flex-end',
+          overflow: 'hidden',
+          borderTop: '1px solid var(--border)',
+          padding: 'var(--sp-9) 0',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: 'url(/tunnel.jpg)',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            zIndex: 0,
+          }}
+          aria-hidden
+        />
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'linear-gradient(to top, rgba(10, 14, 18, 0.95) 0%, rgba(10, 14, 18, 0.65) 40%, rgba(10, 14, 18, 0.3) 100%)',
+            zIndex: 1,
+          }}
+          aria-hidden
+        />
+        <div className="container" style={{ position: 'relative', zIndex: 2, display: 'grid', gap: 'var(--sp-5)' }}>
+          <Reveal>
+            <div className="caption" style={{ color: 'var(--accent)' }}>Come visit · Seethammapeta, Vizag</div>
+          </Reveal>
           <Reveal>
             <h2
               style={{
-                fontSize: 'var(--fs-display-xl)',
-                letterSpacing: 'var(--tr-display-xl)',
+                fontFamily: 'var(--font-display-alt)',
+                fontSize: 'var(--fs-display-l)',
+                letterSpacing: 'var(--tr-display-l)',
                 maxWidth: '14ch',
               }}
             >
@@ -407,14 +659,24 @@ export default function Home() {
           </Reveal>
           <Reveal>
             <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-body-l)', maxWidth: '54ch' }}>
-              Seethammapeta, Visakhapatnam. Walk in, try the fit, ride out. Or shop online — same
-              gear, same guarantee, shipped nationwide.
+              Walk in, try the fit, ride out. Or shop online — same gear, same guarantee, shipped
+              nationwide.
             </p>
           </Reveal>
           <Reveal>
-            <Link to="/store" className="btn btn-primary" style={{ width: 'fit-content' }}>
-              Shop the gear <ArrowUpRight size={18} strokeWidth={1.5} />
-            </Link>
+            <div style={{ display: 'flex', gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
+              <Link to="/store" className="btn btn-primary">
+                Shop the gear <ArrowUpRight size={18} strokeWidth={1.5} />
+              </Link>
+              <a
+                href="https://maps.google.com/?q=MotoPark+Visakhapatnam"
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-ghost"
+              >
+                Get directions
+              </a>
+            </div>
           </Reveal>
         </div>
       </section>

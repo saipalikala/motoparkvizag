@@ -16,14 +16,7 @@ export default function Footer() {
       }}
     >
       <div className="container">
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 2fr) repeat(3, minmax(0, 1fr))',
-            gap: 'var(--sp-8)',
-            marginBottom: 'var(--sp-9)',
-          }}
-        >
+        <div className="mp-footer-grid">
           <div>
             <div
               style={{
@@ -62,6 +55,8 @@ export default function Footer() {
             paddingTop: 'var(--sp-5)',
             borderTop: '1px solid var(--border)',
             color: 'var(--fg-dim)',
+            flexWrap: 'wrap',
+            gap: 'var(--sp-3)',
           }}
           className="micro"
         >

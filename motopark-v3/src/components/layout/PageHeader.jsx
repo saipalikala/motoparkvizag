@@ -7,6 +7,7 @@ import Reveal from '../motion/Reveal.jsx';
 export default function PageHeader({ eyebrow, title, lead }) {
   return (
     <header
+      className="mp-page-hero"
       style={{
         padding: 'calc(var(--sp-11) + var(--sp-7)) 0 var(--sp-8)',
         borderBottom: '1px solid var(--border)',

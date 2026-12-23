@@ -1,7 +1,21 @@
 import { Link } from 'react-router-dom';
+import { Heart } from 'lucide-react';
 import { formatPrice } from '../../lib/format.js';
+import { useWishlist } from '../../contexts/WishlistContext.jsx';
+import { useToast } from '../../contexts/ToastContext.jsx';
 
 export default function ProductCard({ product, compact = false }) {
+  const { has, toggle } = useWishlist();
+  const toast = useToast();
+  const liked = has(product.id);
+
+  const onHeart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggle(product.id);
+    toast(liked ? `Removed from wishlist` : `Added to wishlist`);
+  };
+
   return (
     <Link
       to={`/product/${product.id}`}
@@ -57,6 +71,30 @@ export default function ProductCard({ product, compact = false }) {
             ))}
           </div>
         ) : null}
+
+        <button
+          onClick={onHeart}
+          aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'}
+          style={{
+            position: 'absolute',
+            top: 'var(--sp-3)',
+            right: 'var(--sp-3)',
+            width: 36,
+            height: 36,
+            borderRadius: '50%',
+            background: liked ? 'var(--accent)' : 'rgba(10, 14, 18, 0.6)',
+            backdropFilter: 'blur(8px)',
+            color: liked ? 'var(--bg)' : 'var(--fg)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'all var(--dur-fast) var(--ease-out)',
+            border: '1px solid',
+            borderColor: liked ? 'var(--accent)' : 'var(--border)',
+          }}
+        >
+          <Heart size={16} strokeWidth={1.75} fill={liked ? 'currentColor' : 'none'} />
+        </button>
       </div>
       <div style={{ display: 'grid', gap: 'var(--sp-2)' }}>
         <div className="caption" style={{ color: 'var(--fg-dim)' }}>

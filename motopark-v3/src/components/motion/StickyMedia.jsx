@@ -3,9 +3,8 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 
 /**
  * Snapa "Flat Base + Stability" pattern.
- * Left column: image pinned sticky.
- * Right column: panel content that scrolls past.
- * Image zoom and fade tied to section scroll progress.
+ * Desktop: left image pinned sticky, right panels scroll past.
+ * Mobile: image goes inline above panels (class mp-sticky-img flattens).
  */
 export default function StickyMedia({ image, alt = '', children }) {
   const ref = useRef(null);
@@ -17,16 +16,9 @@ export default function StickyMedia({ image, alt = '', children }) {
   const opacity = useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [0.6, 1, 1, 0.6]);
 
   return (
-    <section
-      ref={ref}
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-        gap: 'var(--sp-8)',
-        alignItems: 'start',
-      }}
-    >
+    <section ref={ref} className="mp-sticky-media">
       <div
+        className="mp-sticky-img"
         style={{
           position: 'sticky',
           top: 'var(--sp-8)',
