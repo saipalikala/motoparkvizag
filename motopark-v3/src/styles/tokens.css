@@ -1,0 +1,74 @@
+/* motopark-v3 design tokens — single source of truth.
+   See ../../DESIGN_SYSTEM.md for rationale. */
+
+:root {
+  /* ---- Palette ---- */
+  --bg: #0a0e12;
+  --bg-elev: #11161c;
+  --fg: #faf9f6;
+  --fg-muted: rgba(250, 249, 246, 0.6);
+  --fg-dim: rgba(250, 249, 246, 0.35);
+  --accent: #ff4b1f;
+  --accent-dim: rgba(255, 75, 31, 0.35);
+  --border: rgba(250, 249, 246, 0.08);
+  --border-strong: rgba(250, 249, 246, 0.16);
+
+  /* ---- Type scale (clamp-based, fluid) ---- */
+  --fs-wordmark: clamp(96px, 20vw, 280px);
+  --fs-display-xl: clamp(48px, 9vw, 128px);
+  --fs-display-l: clamp(36px, 6vw, 72px);
+  --fs-display-m: clamp(28px, 4vw, 44px);
+  --fs-heading: clamp(20px, 2vw, 28px);
+  --fs-body-l: 18px;
+  --fs-body: 16px;
+  --fs-caption: 13px;
+  --fs-micro: 11px;
+
+  /* ---- Letter-spacing ---- */
+  --tr-wordmark: -0.06em;
+  --tr-display-xl: -0.05em;
+  --tr-display-l: -0.04em;
+  --tr-display-m: -0.03em;
+  --tr-heading: -0.02em;
+  --tr-body: 0;
+  --tr-caption: 0.08em;
+  --tr-micro: 0.1em;
+
+  /* ---- Spacing (8pt) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  --sp-10: 128px;
+  --sp-11: 192px;
+  --sp-12: 256px;
+
+  /* ---- Layout ---- */
+  --max-content: 1440px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --reading-max: 72ch;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur-med: 320ms;
+  --dur-slow: 800ms;
+
+  /* ---- Fonts ---- */
+  --font-display: 'General Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}
