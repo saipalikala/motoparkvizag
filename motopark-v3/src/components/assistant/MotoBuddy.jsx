@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { Sparkles, X, Send } from 'lucide-react';
+import { X, Send } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { products } from '../../data/mock.js';
 import { formatPrice } from '../../lib/format.js';
+import MotoBuddyAvatar from './MotoBuddyAvatar.jsx';
 
 const GREETING = {
   role: 'assistant',
@@ -87,18 +88,18 @@ export default function MotoBuddy() {
           bottom: 'var(--sp-6)',
           right: 'var(--sp-6)',
           zIndex: 70,
-          width: 56,
-          height: 56,
+          width: 60,
+          height: 60,
           borderRadius: '50%',
-          background: 'var(--accent)',
-          color: 'var(--bg)',
+          background: 'radial-gradient(circle at 50% 35%, #1b212b, #0c1016)',
+          border: '1px solid rgba(255, 75, 31, 0.5)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: '0 20px 40px rgba(255, 75, 31, 0.25)',
+          boxShadow: '0 16px 36px rgba(255, 75, 31, 0.28), inset 0 1px 0 rgba(255,255,255,0.08)',
         }}
       >
-        <Sparkles size={22} strokeWidth={1.75} />
+        <MotoBuddyAvatar size={40} />
       </motion.button>
 
       <AnimatePresence>
@@ -138,17 +139,17 @@ export default function MotoBuddy() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
                 <div
                   style={{
-                    width: 36,
-                    height: 36,
+                    width: 38,
+                    height: 38,
                     borderRadius: '50%',
-                    background: 'var(--accent)',
-                    color: 'var(--bg)',
+                    background: 'radial-gradient(circle at 50% 35%, #1b212b, #0c1016)',
+                    border: '1px solid rgba(255, 75, 31, 0.4)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Sparkles size={16} strokeWidth={1.75} />
+                  <MotoBuddyAvatar size={26} animated={false} />
                 </div>
                 <div>
                   <div style={{ fontWeight: 500, letterSpacing: 'var(--tr-heading)' }}>MotoBuddy</div>

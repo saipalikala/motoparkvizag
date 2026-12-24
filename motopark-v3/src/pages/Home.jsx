@@ -5,6 +5,7 @@ import Reveal from '../components/motion/Reveal.jsx';
 import ProgressiveList from '../components/motion/ProgressiveList.jsx';
 import StickyMedia from '../components/motion/StickyMedia.jsx';
 import MuseAbstract from '../components/assistant/MuseAbstract.jsx';
+import MotoBuddyAvatar from '../components/assistant/MotoBuddyAvatar.jsx';
 import { categories, featuredProduct, brands, products } from '../data/mock.js';
 import { formatPrice } from '../lib/format.js';
 
@@ -424,12 +425,13 @@ export default function Home() {
                 >
                   <div
                     style={{
-                      width: 32, height: 32, borderRadius: '50%',
-                      background: 'var(--accent)', color: 'var(--bg)',
+                      width: 38, height: 38, borderRadius: '50%',
+                      background: 'radial-gradient(circle at 50% 35%, #1b212b, #0c1016)',
+                      border: '1px solid rgba(255, 75, 31, 0.4)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}
                   >
-                    <Sparkles size={14} strokeWidth={1.75} />
+                    <MotoBuddyAvatar size={26} animated={false} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 500, fontSize: 'var(--fs-body)' }}>MotoBuddy</div>
