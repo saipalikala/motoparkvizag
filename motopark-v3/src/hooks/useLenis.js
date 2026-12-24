@@ -10,10 +10,13 @@ export default function useLenis() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return;
 
+    // lerp-based feels lighter/snappier than a long duration curve, and tracks
+    // the wheel more directly (less "drag"). touch stays native for responsiveness.
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.12,
+      wheelMultiplier: 1,
       smoothWheel: true,
+      syncTouch: false,
     });
 
     let raf;

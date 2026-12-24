@@ -1,20 +1,56 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
-
-const IgIcon = (props) => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-  </svg>
-);
 import Reveal from '../components/motion/Reveal.jsx';
 import ProgressiveList from '../components/motion/ProgressiveList.jsx';
 import StickyMedia from '../components/motion/StickyMedia.jsx';
 import MuseAbstract from '../components/assistant/MuseAbstract.jsx';
 import { categories, featuredProduct, brands, products } from '../data/mock.js';
 import { formatPrice } from '../lib/format.js';
+
+/* Brand social icons (inline SVG — lucide v1 lacks brand glyphs) */
+const socials = [
+  {
+    label: 'Instagram',
+    href: 'https://instagram.com/motoparkvizag',
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Facebook',
+    href: 'https://facebook.com/motoparkvizag',
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'WhatsApp',
+    href: 'https://wa.me/919999999999',
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-4-1L3 21l1.5-4.5a8.5 8.5 0 0 1-1-4A8.38 8.38 0 0 1 12 4.5a8.38 8.38 0 0 1 9 7z" />
+        <path d="M8.5 9.5c0 3 2 5 5 5.5l1-1.5 1.5.5" />
+      </svg>
+    ),
+  },
+  {
+    label: 'YouTube',
+    href: 'https://youtube.com/@motoparkvizag',
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="4" />
+        <path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+];
 
 function ChatBubble({ side, children }) {
   const isUser = side === 'user';
@@ -363,13 +399,12 @@ export default function Home() {
             <div style={{ position: 'relative' }}>
               <MuseAbstract height={520} />
 
-              {/* Floating chat card */}
+              {/* Floating chat card — solid bg (no backdrop-filter; too costly over a gradient) */}
               <div
                 style={{
                   position: 'absolute',
                   inset: 'var(--sp-5)',
-                  background: 'rgba(17, 22, 28, 0.78)',
-                  backdropFilter: 'blur(20px)',
+                  background: 'rgba(14, 18, 24, 0.94)',
                   border: '1px solid var(--border-strong)',
                   borderRadius: '4px',
                   overflow: 'hidden',
@@ -525,82 +560,57 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---- Instagram grid ---- */}
+      {/* ---- Social links ---- */}
       <section className="mp-section" style={{ padding: 'var(--sp-9) 0', borderTop: '1px solid var(--border)' }}>
-        <div className="container" style={{ display: 'grid', gap: 'var(--sp-6)' }}>
+        <div className="container" style={{ display: 'grid', gap: 'var(--sp-7)' }}>
           <Reveal>
-            <div
+            <div className="caption" style={{ color: 'var(--accent)' }}>Ride with the community</div>
+          </Reveal>
+          <Reveal>
+            <h2
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                flexWrap: 'wrap',
-                gap: 'var(--sp-3)',
+                fontFamily: 'var(--font-display-alt)',
+                fontSize: 'var(--fs-display-l)',
+                letterSpacing: 'var(--tr-display-l)',
+                maxWidth: '16ch',
               }}
             >
-              <div>
-                <div className="caption" style={{ color: 'var(--accent)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <IgIcon /> @motoparkvizag
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-display-alt)',
-                    fontSize: 'var(--fs-display-m)',
-                    letterSpacing: 'var(--tr-display-m)',
-                    marginTop: 'var(--sp-3)',
-                  }}
-                >
-                  From the shop floor.
-                </div>
-              </div>
-              <a
-                href="https://instagram.com/motoparkvizag"
-                target="_blank"
-                rel="noreferrer"
-                className="caption"
-                style={{ color: 'var(--fg)', display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}
-              >
-                Follow <ArrowUpRight size={14} strokeWidth={1.5} />
-              </a>
-            </div>
+              Follow the ride.
+            </h2>
           </Reveal>
-
           <Reveal>
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                gap: 'var(--sp-3)',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                borderTop: '1px solid var(--border)',
               }}
             >
-              {[1, 2, 3, 4].map((n) => (
+              {socials.map((s, i) => (
                 <a
-                  key={n}
-                  href="https://instagram.com/motoparkvizag"
+                  key={s.label}
+                  href={s.href}
                   target="_blank"
                   rel="noreferrer"
                   style={{
-                    aspectRatio: '1 / 1',
-                    overflow: 'hidden',
-                    borderRadius: 2,
-                    background: 'var(--bg-elev)',
-                    position: 'relative',
-                    display: 'block',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 'var(--sp-4)',
+                    padding: 'var(--sp-6) var(--sp-4)',
+                    borderBottom: '1px solid var(--border)',
+                    borderRight: '1px solid var(--border)',
+                    color: 'var(--fg)',
+                    transition: 'color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out)',
                   }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-elev)'; e.currentTarget.style.color = 'var(--accent)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--fg)'; }}
                 >
-                  <img
-                    src={`/insta/${n}.jpg`}
-                    alt={`MotoPark Instagram ${n}`}
-                    loading="lazy"
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      transition: 'transform var(--dur-slow) var(--ease-out)',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-                  />
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-3)' }}>
+                    {s.icon}
+                    <span style={{ fontSize: 'var(--fs-body-l)', fontWeight: 500 }}>{s.label}</span>
+                  </span>
+                  <ArrowUpRight size={16} strokeWidth={1.5} />
                 </a>
               ))}
             </div>

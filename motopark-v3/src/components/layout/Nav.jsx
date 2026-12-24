@@ -55,8 +55,8 @@ export default function Nav() {
           right: 0,
           zIndex: 50,
           padding: 'var(--sp-4) var(--gutter)',
-          backdropFilter: scrolled ? 'blur(20px)' : 'none',
-          background: scrolled ? 'rgba(10, 14, 18, 0.72)' : 'transparent',
+          backdropFilter: scrolled ? 'blur(10px)' : 'none',
+          background: scrolled ? 'rgba(10, 14, 18, 0.86)' : 'transparent',
           borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
           transition: 'all var(--dur-med) var(--ease-out)',
         }}

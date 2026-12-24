@@ -13,19 +13,23 @@ export default function ProgressiveList({ items }) {
     const el = wrapRef.current;
     if (!el) return;
 
-    const onScroll = () => {
+    // rAF-throttled so a layout read happens at most once per frame (no thrash)
+    let ticking = false;
+    const measure = () => {
+      ticking = false;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      // progress 0→1 as section scrolls from bottom to top of viewport
-      const progress = Math.min(
-        1,
-        Math.max(0, (vh - rect.top) / (vh + rect.height)),
-      );
+      const progress = Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
       const idx = Math.min(items.length - 1, Math.floor(progress * items.length));
-      setActive(idx);
+      setActive((prev) => (prev === idx ? prev : idx));
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(measure);
     };
 
-    onScroll();
+    measure();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [items.length]);
