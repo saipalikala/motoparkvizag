@@ -123,7 +123,7 @@ export default function MotoBuddy() {
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              boxShadow: '0 40px 80px rgba(0, 0, 0, 0.6)',
+              boxShadow: 'var(--shadow-lg)',
             }}
           >
             {/* Header */}

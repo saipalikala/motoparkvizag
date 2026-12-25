@@ -56,8 +56,9 @@ export default function Nav() {
           zIndex: 50,
           padding: 'var(--sp-4) var(--gutter)',
           backdropFilter: scrolled ? 'blur(10px)' : 'none',
-          background: scrolled ? 'rgba(10, 14, 18, 0.86)' : 'transparent',
+          background: scrolled ? 'rgba(244, 240, 233, 0.86)' : 'transparent',
           borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
+          color: scrolled ? 'var(--fg)' : 'var(--on-dark)',
           transition: 'all var(--dur-med) var(--ease-out)',
         }}
       >
@@ -90,8 +91,9 @@ export default function Nav() {
                 to={item.to}
                 className="caption"
                 style={({ isActive }) => ({
-                  color: isActive ? 'var(--fg)' : 'var(--fg-muted)',
-                  transition: 'color var(--dur-fast) var(--ease-out)',
+                  color: 'inherit',
+                  opacity: isActive ? 1 : 0.62,
+                  transition: 'opacity var(--dur-fast) var(--ease-out)',
                 })}
               >
                 {item.label}
@@ -200,7 +202,7 @@ function MobileMenu({ open, onClose }) {
             position: 'fixed',
             inset: 0,
             zIndex: 60,
-            background: 'rgba(10, 14, 18, 0.96)',
+            background: 'rgba(244, 240, 233, 0.97)',
             backdropFilter: 'blur(20px)',
             display: 'flex',
             flexDirection: 'column',

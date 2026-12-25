@@ -125,7 +125,7 @@ export default function Home() {
           aria-hidden
         />
 
-        <div className="container" style={{ position: 'relative', zIndex: 2, display: 'grid', gap: 'var(--sp-6)' }}>
+        <div className="container on-dark" style={{ position: 'relative', zIndex: 2, display: 'grid', gap: 'var(--sp-6)' }}>
           <motion.h1
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -405,11 +405,11 @@ export default function Home() {
                 style={{
                   position: 'absolute',
                   inset: 'var(--sp-5)',
-                  background: 'rgba(14, 18, 24, 0.94)',
-                  border: '1px solid var(--border-strong)',
+                  background: 'var(--bg-elev)',
+                  border: '1px solid var(--border)',
                   borderRadius: '4px',
                   overflow: 'hidden',
-                  boxShadow: '0 40px 80px rgba(0, 0, 0, 0.5)',
+                  boxShadow: 'var(--shadow-lg)',
                   display: 'flex',
                   flexDirection: 'column',
                 }}
@@ -457,10 +457,10 @@ export default function Home() {
                           padding: 'var(--sp-3)',
                           border: '1px solid var(--border)',
                           borderRadius: '4px',
-                          background: 'rgba(10, 14, 18, 0.6)',
+                          background: 'var(--bg)',
                         }}
                       >
-                        <div style={{ width: 40, height: 40, overflow: 'hidden', background: 'var(--bg)' }}>
+                        <div style={{ width: 40, height: 40, overflow: 'hidden', background: 'var(--bg-elev)' }}>
                           <img src={p.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         </div>
                         <div style={{ minWidth: 0 }}>
@@ -653,7 +653,7 @@ export default function Home() {
           }}
           aria-hidden
         />
-        <div className="container" style={{ position: 'relative', zIndex: 2, display: 'grid', gap: 'var(--sp-5)' }}>
+        <div className="container on-dark" style={{ position: 'relative', zIndex: 2, display: 'grid', gap: 'var(--sp-5)' }}>
           <Reveal>
             <div className="caption" style={{ color: 'var(--accent)' }}>Come visit · Seethammapeta, Vizag</div>
           </Reveal>
@@ -670,7 +670,7 @@ export default function Home() {
             </h2>
           </Reveal>
           <Reveal>
-            <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-body-l)', maxWidth: '54ch' }}>
+            <p style={{ color: 'var(--on-dark-muted)', fontSize: 'var(--fs-body-l)', maxWidth: '54ch' }}>
               Walk in, try the fit, ride out. Or shop online — same gear, same guarantee, shipped
               nationwide.
             </p>

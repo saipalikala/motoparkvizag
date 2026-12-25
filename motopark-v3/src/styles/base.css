@@ -134,3 +134,23 @@ svg {
   border-color: var(--fg);
   color: var(--fg);
 }
+
+/* Sections layered over a dark photo/scrim keep light text regardless of theme. */
+.on-dark {
+  color: var(--on-dark);
+}
+
+.on-dark p {
+  color: var(--on-dark-muted);
+}
+
+.on-dark .btn-ghost {
+  border-color: var(--on-dark-border);
+  color: var(--on-dark);
+}
+
+.on-dark .btn-ghost:hover {
+  border-color: var(--on-dark);
+  color: var(--on-dark);
+  background: rgba(250, 248, 244, 0.1);
+}

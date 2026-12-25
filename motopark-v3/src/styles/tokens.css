@@ -2,16 +2,27 @@
    See ../../DESIGN_SYSTEM.md for rationale. */
 
 :root {
-  /* ---- Palette ---- */
-  --bg: #0a0e12;
-  --bg-elev: #11161c;
-  --fg: #faf9f6;
-  --fg-muted: rgba(250, 249, 246, 0.6);
-  --fg-dim: rgba(250, 249, 246, 0.35);
-  --accent: #ff4b1f;
-  --accent-dim: rgba(255, 75, 31, 0.35);
-  --border: rgba(250, 249, 246, 0.08);
-  --border-strong: rgba(250, 249, 246, 0.16);
+  /* ---- Palette — "Turnover" warm light theme ---- */
+  --bg: #f4f0e9;          /* warm off-white page */
+  --bg-elev: #ffffff;     /* cards / elevated surfaces */
+  --fg: #17140f;          /* warm near-black ink */
+  --fg-muted: rgba(23, 20, 15, 0.62);
+  --fg-dim: rgba(23, 20, 15, 0.42);
+  --accent: #f15a24;      /* Turnover orange */
+  --accent-dim: rgba(241, 90, 36, 0.35);
+  --accent-tint: rgba(241, 90, 36, 0.08);
+  --border: rgba(23, 20, 15, 0.1);
+  --border-strong: rgba(23, 20, 15, 0.18);
+
+  /* Fixed light tones for content that sits on dark photos/islands
+     (hero scrim, closing scrim) — do NOT flip with the theme. */
+  --on-dark: #faf8f4;
+  --on-dark-muted: rgba(250, 248, 244, 0.72);
+  --on-dark-border: rgba(250, 248, 244, 0.38);
+
+  /* Soft, warm elevation shadow for the light theme */
+  --shadow-lg: 0 30px 60px rgba(23, 20, 15, 0.14);
+  --shadow-md: 0 16px 36px rgba(23, 20, 15, 0.1);
 
   /* ---- Type scale (clamp-based, fluid) ---- */
   /* Sized for 8 chars ("MOTOPARK") to fit at all viewports without clipping.

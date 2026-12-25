@@ -44,7 +44,7 @@ export default function SearchOverlay({ open, onClose }) {
             position: 'fixed',
             inset: 0,
             zIndex: 90,
-            background: 'rgba(10, 14, 18, 0.92)',
+            background: 'rgba(244, 240, 233, 0.92)',
             backdropFilter: 'blur(16px)',
             overflow: 'auto',
           }}

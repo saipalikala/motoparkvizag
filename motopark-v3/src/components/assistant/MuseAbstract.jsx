@@ -14,12 +14,12 @@ export default function MuseAbstract({ height = 480 }) {
         height,
         overflow: 'hidden',
         borderRadius: 4,
-        border: '1px solid var(--border-strong)',
+        border: '1px solid var(--border)',
         background:
-          'radial-gradient(60% 60% at 22% 26%, rgba(255, 75, 31, 0.55), transparent 70%),' +
-          'radial-gradient(55% 60% at 82% 74%, rgba(80, 120, 255, 0.42), transparent 72%),' +
-          'radial-gradient(50% 55% at 55% 105%, rgba(185, 80, 255, 0.30), transparent 70%),' +
-          '#0a0e12',
+          'radial-gradient(60% 60% at 22% 26%, rgba(241, 90, 36, 0.55), transparent 68%),' +
+          'radial-gradient(55% 62% at 84% 76%, rgba(255, 168, 92, 0.6), transparent 70%),' +
+          'radial-gradient(50% 55% at 52% 108%, rgba(241, 90, 36, 0.28), transparent 70%),' +
+          '#f0e9dd',
       }}
     >
       {/* subtle drift — transform only (compositor, no repaint) */}
@@ -39,10 +39,10 @@ export default function MuseAbstract({ height = 480 }) {
         style={{
           position: 'absolute',
           inset: 0,
-          opacity: 0.1,
+          opacity: 0.12,
           backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),' +
-            'linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
+            'linear-gradient(rgba(23,20,15,0.5) 1px, transparent 1px),' +
+            'linear-gradient(90deg, rgba(23,20,15,0.5) 1px, transparent 1px)',
           backgroundSize: '40px 40px',
           WebkitMaskImage: 'radial-gradient(ellipse at center, black 35%, transparent 85%)',
           maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 85%)',
@@ -54,7 +54,7 @@ export default function MuseAbstract({ height = 480 }) {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'radial-gradient(ellipse at center, transparent 45%, rgba(10, 14, 18, 0.5) 100%)',
+          background: 'radial-gradient(ellipse at center, transparent 55%, rgba(23, 20, 15, 0.12) 100%)',
         }}
       />
 
