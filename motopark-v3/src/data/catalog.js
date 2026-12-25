@@ -121,3 +121,67 @@ export async function submitOrder({ items, shippingAddress, paymentMethod = 'raz
   };
   return apiPost('/api/orders', payload);
 }
+
+/** Category options for the Store filter rail — real categories from the API,
+ *  falling back to the mock taxonomy. Shape matches mock: { slug, title }. */
+export async function getCategories() {
+  try {
+    const data = await apiGet('/api/categories');
+    const list = Array.isArray(data) ? data : data?.categories;
+    if (!list?.length) return categories;
+    return list
+      .filter((c) => c?.slug && c?.name)
+      .map((c) => ({ slug: c.slug, title: c.name }));
+  } catch {
+    return categories;
+  }
+}
+
+/** Brand options for the Store filter rail — distinct brands from the API's
+ *  filter endpoint, falling back to the mock brands. Shape: { slug, name }. */
+export async function getBrands() {
+  try {
+    const data = await apiGet('/api/products/filters');
+    const names = Array.isArray(data?.brands) ? data.brands : [];
+    if (!names.length) return brands;
+    const seen = new Set();
+    const out = [];
+    for (const name of names) {
+      const slug = slugify(name);
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      out.push({ slug, name });
+    }
+    return out.length ? out : brands;
+  } catch {
+    return brands;
+  }
+}
+
+/**
+ * Ask MotoBuddy (POST /api/ai/chat). Returns { ok, reply, products, sessionId }.
+ * The backend's AI can be unconfigured/rate-limited/erroring, so callers must
+ * handle ok=false and show a graceful message rather than a hard failure.
+ */
+export async function askMotoBuddy(message, sessionId) {
+  try {
+    const res = await apiPost('/api/ai/chat', { message, sessionId }, { timeout: 45000 });
+    if (!res.ok) {
+      return { ok: false, status: res.status, reply: res.data?.error || null, sessionId };
+    }
+    const d = res.data || {};
+    const products = (d.products || []).map((p) => ({
+      id: p._id || p.id,
+      name: p.name,
+      brand: p.brand,
+      price: p.price,
+      image:
+        p.image ||
+        p.variants?.find((v) => v.images?.length)?.images?.[0] ||
+        '/products/placeholder.svg',
+    }));
+    return { ok: true, reply: d.reply || '', products, sessionId: d.sessionId || sessionId };
+  } catch {
+    return { ok: false, status: 0, reply: null, sessionId };
+  }
+}

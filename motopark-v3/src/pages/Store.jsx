@@ -2,8 +2,8 @@ import { useState, useMemo, useEffect } from 'react';
 import PageHeader from '../components/layout/PageHeader.jsx';
 import ProductCard from '../components/commerce/ProductCard.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
-import { products as initialProducts } from '../data/mock.js';
-import { getProducts, categories, brands } from '../data/catalog.js';
+import { products as initialProducts, categories as mockCats, brands as mockBrands } from '../data/mock.js';
+import { getProducts, getCategories, getBrands } from '../data/catalog.js';
 
 const sortOptions = [
   { value: 'featured', label: 'Featured' },
@@ -20,9 +20,14 @@ export default function Store() {
   // Paint instantly with the bundled catalog, then swap in live API data.
   // getProducts() returns this same mock list if the backend is unreachable.
   const [products, setProducts] = useState(initialProducts);
+  // Filter options come from the API too, so they match the real catalog.
+  const [catOpts, setCatOpts] = useState(mockCats);
+  const [brandOpts, setBrandOpts] = useState(mockBrands);
   useEffect(() => {
     let on = true;
     getProducts().then((p) => on && setProducts(p));
+    getCategories().then((c) => on && setCatOpts(c));
+    getBrands().then((b) => on && setBrandOpts(b));
     return () => { on = false; };
   }, []);
 
@@ -62,13 +67,13 @@ export default function Store() {
           >
             <FilterGroup
               label="Category"
-              options={categories.map((c) => ({ key: c.slug, label: c.title }))}
+              options={catOpts.map((c) => ({ key: c.slug, label: c.title }))}
               selected={cats}
               onToggle={(k) => toggle(cats, k, setCats)}
             />
             <FilterGroup
               label="Brand"
-              options={brands.map((b) => ({ key: b.slug, label: b.name }))}
+              options={brandOpts.map((b) => ({ key: b.slug, label: b.name }))}
               selected={bnds}
               onToggle={(k) => toggle(bnds, k, setBnds)}
             />
