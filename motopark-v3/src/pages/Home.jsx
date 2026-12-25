@@ -7,6 +7,7 @@ import ProgressiveList from '../components/motion/ProgressiveList.jsx';
 import StickyMedia from '../components/motion/StickyMedia.jsx';
 import MuseAbstract from '../components/assistant/MuseAbstract.jsx';
 import MotoBuddyAvatar from '../components/assistant/MotoBuddyAvatar.jsx';
+import MotoBuddyRobot from '../components/assistant/MotoBuddyRobot.jsx';
 import { products as initialProducts } from '../data/mock.js';
 import { getProducts, categories, brands } from '../data/catalog.js';
 import { formatPrice } from '../lib/format.js';
@@ -411,16 +412,46 @@ export default function Home() {
             </Reveal>
           </div>
 
-          {/* Muse-style AI abstract with chat mockup floating over it */}
+          {/* Animated robot mascot on the muse stage, with the chat demo below */}
           <Reveal delay={0.1}>
-            <div style={{ position: 'relative' }}>
-              <MuseAbstract height={520} />
+            <div>
+              {/* Stage: muse gradient + the full animated MotoBuddy robot */}
+              <div style={{ position: 'relative', borderRadius: '4px', overflow: 'hidden' }}>
+                <MuseAbstract height={300} />
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    justifyContent: 'center',
+                    paddingBottom: 'var(--sp-3)',
+                  }}
+                >
+                  <MotoBuddyRobot height={272} />
+                </div>
+                <div
+                  className="caption"
+                  style={{
+                    position: 'absolute',
+                    top: 'var(--sp-4)',
+                    left: 'var(--sp-4)',
+                    background: 'var(--bg-elev)',
+                    border: '1px solid var(--border)',
+                    borderRadius: 999,
+                    padding: '6px var(--sp-3)',
+                    boxShadow: 'var(--shadow-md)',
+                    color: 'var(--fg)',
+                  }}
+                >
+                  Meet MotoBuddy
+                </div>
+              </div>
 
-              {/* Floating chat card — solid bg (no backdrop-filter; too costly over a gradient) */}
+              {/* Chat demo card (below the robot stage) */}
               <div
                 style={{
-                  position: 'absolute',
-                  inset: 'var(--sp-5)',
+                  marginTop: 'var(--sp-5)',
                   background: 'var(--bg-elev)',
                   border: '1px solid var(--border)',
                   borderRadius: '4px',
