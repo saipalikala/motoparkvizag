@@ -7,6 +7,7 @@ import { useCart } from '../contexts/CartContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { formatPrice } from '../lib/format.js';
 import { getShippingConfig, submitOrder } from '../data/catalog.js';
+import { hasApi } from '../lib/api.js';
 
 const STEPS = ['Contact', 'Address', 'Delivery', 'Payment'];
 
@@ -64,6 +65,18 @@ export default function Checkout() {
 
   const placeOrder = async () => {
     setResult(null);
+
+    // No backend configured (preview build) — don't attempt a request; tell the
+    // visitor plainly rather than leaking a dev hint.
+    if (!hasApi) {
+      setResult({
+        kind: 'preview',
+        message:
+          "This is a preview store — online checkout isn't live yet. Browse freely; ordering opens once the shop is live.",
+      });
+      return;
+    }
+
     setPlacing(true);
     const shippingAddress = {
       name: form.name,
@@ -101,7 +114,7 @@ export default function Checkout() {
       // Network/timeout — backend not reachable.
       setResult({
         kind: 'error',
-        message: 'Could not reach the server. Is the backend running (npm run dev:memory)?',
+        message: "We couldn't reach the server just now. Please try again in a moment.",
       });
     } finally {
       setPlacing(false);
@@ -193,29 +206,36 @@ export default function Checkout() {
                   ))}
                 </div>
 
-                {result && (
-                  <div
-                    role="status"
-                    style={{
-                      marginTop: 'var(--sp-4)',
-                      padding: 'var(--sp-4)',
-                      borderRadius: '2px',
-                      border: '1px solid',
-                      borderColor: result.kind === 'needs-payment' ? 'var(--accent)' : 'var(--border-strong)',
-                      background: result.kind === 'needs-payment' ? 'rgba(241, 90, 36, 0.08)' : 'transparent',
-                      color: 'var(--fg-muted)',
-                      fontSize: 'var(--fs-body)',
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    {result.kind === 'needs-payment' && (
-                      <div className="caption" style={{ color: 'var(--accent)', marginBottom: 'var(--sp-2)' }}>
-                        ✓ Server validated your cart
-                      </div>
-                    )}
-                    {result.message}
-                  </div>
-                )}
+                {result && (() => {
+                  const isInfo = result.kind === 'needs-payment' || result.kind === 'preview';
+                  const heading =
+                    result.kind === 'needs-payment' ? '✓ Server validated your cart'
+                    : result.kind === 'preview' ? 'Preview store'
+                    : null;
+                  return (
+                    <div
+                      role="status"
+                      style={{
+                        marginTop: 'var(--sp-4)',
+                        padding: 'var(--sp-4)',
+                        borderRadius: '2px',
+                        border: '1px solid',
+                        borderColor: isInfo ? 'var(--accent)' : 'var(--border-strong)',
+                        background: isInfo ? 'var(--accent-tint)' : 'transparent',
+                        color: 'var(--fg-muted)',
+                        fontSize: 'var(--fs-body)',
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {heading && (
+                        <div className="caption" style={{ color: 'var(--accent)', marginBottom: 'var(--sp-2)' }}>
+                          {heading}
+                        </div>
+                      )}
+                      {result.message}
+                    </div>
+                  );
+                })()}
               </Panel>
             )}
 
