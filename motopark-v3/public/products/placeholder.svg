@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="MotoPark">
+  <rect width="400" height="400" fill="#f0e9dd"/>
+  <g fill="none" stroke="#17140f" stroke-opacity="0.28" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="130" cy="250" r="46"/>
+    <circle cx="286" cy="250" r="46"/>
+    <path d="M130 250 L188 250 L214 206 L262 206"/>
+    <path d="M188 250 L236 196 L286 250"/>
+    <path d="M196 196 L236 196"/>
+  </g>
+  <text x="200" y="330" text-anchor="middle" font-family="'General Sans', system-ui, sans-serif" font-size="26" font-weight="600" letter-spacing="1" fill="#17140f" fill-opacity="0.4">MotoPark</text>
+</svg>

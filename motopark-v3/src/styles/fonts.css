@@ -1,0 +1,11 @@
+/* MotoPark v3 — display font
+   Sakana: hero + major section headlines only. Carried over from motopark-v2.
+   Body UI stays on General Sans (loaded in index.html from Fontshare). */
+
+@font-face {
+  font-family: 'Sakana';
+  src: url('../assets/fonts/Sakana.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

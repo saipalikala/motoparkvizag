@@ -1,0 +1,133 @@
+/* motopark-v3 design tokens — single source of truth.
+   See ../../DESIGN_SYSTEM.md for rationale. */
+
+:root {
+  /* ---- Palette — "Turnover" warm light theme (default) ---- */
+  --bg: #f4f0e9;          /* warm off-white page */
+  --bg-elev: #ffffff;     /* cards / elevated surfaces */
+  --fg: #17140f;          /* warm near-black ink */
+  --fg-muted: rgba(23, 20, 15, 0.62);
+  --fg-dim: rgba(23, 20, 15, 0.42);
+  --accent: #f15a24;      /* Turnover orange */
+  --accent-dim: rgba(241, 90, 36, 0.35);
+  --accent-tint: rgba(241, 90, 36, 0.08);
+  --border: rgba(23, 20, 15, 0.1);
+  --border-strong: rgba(23, 20, 15, 0.18);
+
+  /* Blur-surface scrim (nav bar, mobile menu, search overlay). Composed as
+     rgba(var(--scrim-rgb), <alpha>) so each use keeps its own alpha. */
+  --scrim-rgb: 244, 240, 233;
+
+  /* Muse AI panel gradient (see MuseAbstract) */
+  --muse-base: #f0e9dd;
+  --muse-glow-1: rgba(241, 90, 36, 0.55);
+  --muse-glow-2: rgba(255, 168, 92, 0.6);
+  --muse-glow-3: rgba(241, 90, 36, 0.28);
+  --muse-drift: rgba(241, 90, 36, 0.28);
+  --muse-grid: rgba(23, 20, 15, 0.5);
+  --muse-vignette: rgba(23, 20, 15, 0.12);
+
+  /* Brand-wall logo cards — fixed per logo tone, independent of page theme. */
+  --brand-card-light: #ffffff;
+  --brand-card-dark: #17140f;
+
+  /* Fixed light tones for content that sits on dark photos/islands
+     (hero scrim, closing scrim) — do NOT flip with the theme. */
+  --on-dark: #faf8f4;
+  --on-dark-muted: rgba(250, 248, 244, 0.72);
+  --on-dark-border: rgba(250, 248, 244, 0.38);
+
+  /* Soft, warm elevation shadow for the light theme */
+  --shadow-lg: 0 30px 60px rgba(23, 20, 15, 0.14);
+  --shadow-md: 0 16px 36px rgba(23, 20, 15, 0.1);
+
+  /* ---- Type scale (clamp-based, fluid) ---- */
+  /* Sized for 8 chars ("MOTOPARK") to fit at all viewports without clipping.
+     Snapa's "Snapa" has 5 chars so it can go bigger; ours stays tighter. */
+  --fs-wordmark: clamp(56px, 15vw, 200px);
+  --fs-display-xl: clamp(48px, 9vw, 128px);
+  --fs-display-l: clamp(36px, 6vw, 72px);
+  --fs-display-m: clamp(28px, 4vw, 44px);
+  --fs-heading: clamp(20px, 2vw, 28px);
+  --fs-body-l: 18px;
+  --fs-body: 16px;
+  --fs-caption: 13px;
+  --fs-micro: 11px;
+
+  /* ---- Letter-spacing ---- */
+  --tr-wordmark: -0.06em;
+  --tr-display-xl: -0.05em;
+  --tr-display-l: -0.04em;
+  --tr-display-m: -0.03em;
+  --tr-heading: -0.02em;
+  --tr-body: 0;
+  --tr-caption: 0.08em;
+  --tr-micro: 0.1em;
+
+  /* ---- Spacing (8pt) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  --sp-10: 128px;
+  --sp-11: 192px;
+  --sp-12: 256px;
+
+  /* ---- Layout ---- */
+  --max-content: 1440px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --reading-max: 72ch;
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur-med: 320ms;
+  --dur-slow: 800ms;
+
+  /* ---- Fonts ---- */
+  --font-display: 'General Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display-alt: 'Sakana', 'General Sans', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* ---- Dark theme — the previous Snapa dark palette ---- */
+:root[data-theme="dark"] {
+  --bg: #0a0e12;
+  --bg-elev: #11161c;
+  --fg: #faf9f6;
+  --fg-muted: rgba(250, 249, 246, 0.6);
+  --fg-dim: rgba(250, 249, 246, 0.35);
+  --accent: #ff4b1f;
+  --accent-dim: rgba(255, 75, 31, 0.35);
+  --accent-tint: rgba(255, 75, 31, 0.08);
+  --border: rgba(250, 249, 246, 0.08);
+  --border-strong: rgba(250, 249, 246, 0.16);
+
+  --scrim-rgb: 10, 14, 18;
+
+  --muse-base: #0a0e12;
+  --muse-glow-1: rgba(255, 75, 31, 0.55);
+  --muse-glow-2: rgba(80, 120, 255, 0.42);
+  --muse-glow-3: rgba(185, 80, 255, 0.30);
+  --muse-drift: rgba(255, 75, 31, 0.28);
+  --muse-grid: rgba(255, 255, 255, 0.5);
+  --muse-vignette: rgba(10, 14, 18, 0.5);
+
+  --shadow-lg: 0 40px 80px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.4);
+  /* --on-dark* and --brand-card-* stay fixed (defined on :root). */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}

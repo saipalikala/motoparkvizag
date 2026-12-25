@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A0E12" />
+    <link rel="icon" href="/favicon.png" />
+
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>MotoPark — Genuine Motorcycle Gear, Vizag</title>
+    <meta
+      name="description"
+      content="Helmets, riding gear, luggage and parts. Genuine brands only. Shipped from Visakhapatnam across India."
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      /* Apply the saved theme before paint to avoid a flash. Default = light. */
+      try {
+        var t = localStorage.getItem('mp-theme');
+        if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

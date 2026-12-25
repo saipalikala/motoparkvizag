@@ -11,6 +11,7 @@
     "test:webhook": "node scripts/testWebhookOrders.js",
     "simulate:webhook": "node scripts/simulateWebhook.js",
     "start": "node server.js",
+    "dev:memory": "node scripts/devMemory.js",
     "db:seed": "node scripts/seedDev.js",
     "ai:backfill": "node ai/search/backfill.js",
     "ai:eval": "node ai/obs/eval.js"
@@ -38,5 +39,8 @@
     "openai": "^4.104.0",
     "razorpay": "^2.9.6",
     "resend": "^6.9.4"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0"
   }
 }

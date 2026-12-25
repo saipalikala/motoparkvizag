@@ -1,0 +1,165 @@
+/* Shared layout primitives + mobile/tablet overrides.
+   Declare the desktop grid ONCE here (via .mp-* classes) so a media query
+   can override them cleanly. Inline `style` would beat CSS, so page files
+   should set these via className, not inline style. */
+
+/* ---- Desktop defaults ---- */
+
+.mp-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+.mp-split-equal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: center;
+}
+
+.mp-split-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+.mp-store {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+.mp-sticky-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+
+.mp-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: var(--sp-8);
+  margin-bottom: var(--sp-9);
+}
+
+.mp-side-sticky {
+  position: sticky;
+  top: calc(var(--sp-8) + var(--sp-5));
+}
+
+/* Nav */
+.mp-nav-center {
+  display: flex;
+  gap: var(--sp-6);
+}
+
+.mp-nav-hamburger {
+  display: none;
+  color: var(--fg);
+}
+
+/* ---- Tablet (≤ 1024px) ---- */
+
+@media (max-width: 1024px) {
+  .mp-store {
+    grid-template-columns: 1fr;
+  }
+  .mp-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-7);
+  }
+}
+
+/* ---- Mobile (≤ 768px) ---- */
+
+@media (max-width: 768px) {
+  .mp-split,
+  .mp-split-equal,
+  .mp-split-media,
+  .mp-sticky-media {
+    grid-template-columns: 1fr;
+    gap: var(--sp-6);
+  }
+  .mp-footer-grid {
+    grid-template-columns: 1fr;
+    gap: var(--sp-6);
+    margin-bottom: var(--sp-7);
+  }
+  .mp-side-sticky {
+    position: static;
+    top: auto;
+  }
+
+  .mp-nav-center {
+    display: none;
+  }
+  .mp-nav-hamburger {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Reduce dramatic section spacing on small screens */
+  .mp-section {
+    padding-block: var(--sp-9) !important;
+  }
+  .mp-page-hero {
+    padding-block: calc(var(--sp-9) + var(--sp-5)) var(--sp-7) !important;
+  }
+
+  /* On mobile the sticky image hero doesn't make sense — let it flow inline */
+  .mp-sticky-img {
+    position: static !important;
+    height: auto !important;
+    aspect-ratio: 4 / 3;
+  }
+
+  /* MotoBuddy: full-screen drawer on small viewports */
+  .mp-chat-drawer {
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+  }
+
+  /* Product/cart line-item responsive tweaks */
+  .mp-cart-line {
+    grid-template-columns: 72px 1fr !important;
+    grid-template-rows: auto auto;
+  }
+  .mp-cart-line .mp-cart-price {
+    grid-column: 2 / 3;
+    justify-self: start;
+  }
+
+  /* Checkout stepper: labels stack under number on narrow screens */
+  .mp-stepper {
+    flex-wrap: wrap;
+  }
+  .mp-stepper li {
+    flex: 1 1 calc(50% - var(--sp-3));
+  }
+
+  /* Store product grid — tighten a bit */
+  .mp-product-grid {
+    gap: var(--sp-5) !important;
+  }
+
+  /* Smaller horizontal gutter on mobile */
+  .container {
+    padding-inline: var(--sp-4);
+  }
+}
+
+/* ---- Very small (≤ 400px) ---- */
+
+@media (max-width: 400px) {
+  .mp-product-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: var(--sp-4) !important;
+  }
+}
