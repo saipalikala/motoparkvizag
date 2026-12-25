@@ -1,3 +1,4 @@
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
@@ -6,7 +7,8 @@ import ProgressiveList from '../components/motion/ProgressiveList.jsx';
 import StickyMedia from '../components/motion/StickyMedia.jsx';
 import MuseAbstract from '../components/assistant/MuseAbstract.jsx';
 import MotoBuddyAvatar from '../components/assistant/MotoBuddyAvatar.jsx';
-import { categories, featuredProduct, brands, products } from '../data/mock.js';
+import { products as initialProducts } from '../data/mock.js';
+import { getProducts, categories, brands } from '../data/catalog.js';
 import { formatPrice } from '../lib/format.js';
 
 /* Brand social icons (inline SVG — lucide v1 lacks brand glyphs) */
@@ -83,6 +85,20 @@ const characteristics = [
 ];
 
 export default function Home() {
+  // Paint with the bundled catalog, then swap in live API products.
+  const [products, setProducts] = useState(initialProducts);
+  useEffect(() => {
+    let on = true;
+    getProducts().then((p) => on && setProducts(p));
+    return () => { on = false; };
+  }, []);
+
+  // Curated hero: the product flagged `featured` by the API, else the first one.
+  const featuredProduct = useMemo(
+    () => products.find((p) => p.featured) || products[0],
+    [products],
+  );
+
   return (
     <>
       {/* ---- Hero: full-bleed cinematic image + overlay copy ---- */}
@@ -305,7 +321,7 @@ export default function Home() {
             </Reveal>
             <Reveal delay={0.2}>
               <p style={{ color: 'var(--fg-muted)', fontSize: 'var(--fs-body-l)', maxWidth: '38ch' }}>
-                {featuredProduct.tagline}
+                {featuredProduct.tagline || featuredProduct.subtitle}
               </p>
             </Reveal>
             <Reveal delay={0.3}>

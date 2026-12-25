@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Check } from 'lucide-react';
 import PageHeader from '../components/layout/PageHeader.jsx';
@@ -6,6 +6,7 @@ import Reveal from '../components/motion/Reveal.jsx';
 import { useCart } from '../contexts/CartContext.jsx';
 import { useToast } from '../contexts/ToastContext.jsx';
 import { formatPrice } from '../lib/format.js';
+import { getShippingConfig, submitOrder } from '../data/catalog.js';
 
 const STEPS = ['Contact', 'Address', 'Delivery', 'Payment'];
 
@@ -14,6 +15,11 @@ export default function Checkout() {
   const navigate = useNavigate();
   const toast = useToast();
   const [step, setStep] = useState(0);
+  // Server-authoritative shipping rule (GET /api/store-config), with the same
+  // defaults the backend hard-codes as a fallback.
+  const [ship, setShip] = useState({ freeThreshold: 2000, flatRate: 150, freeShippingEnabled: true });
+  const [placing, setPlacing] = useState(false);
+  const [result, setResult] = useState(null); // { kind: 'needs-payment' | 'error', message }
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -25,6 +31,12 @@ export default function Checkout() {
     pincode: '',
     delivery: 'standard',
   });
+
+  useEffect(() => {
+    let on = true;
+    getShippingConfig().then((cfg) => on && setShip(cfg));
+    return () => { on = false; };
+  }, []);
 
   if (items.length === 0) {
     return (
@@ -41,17 +53,59 @@ export default function Checkout() {
     );
   }
 
-  const shipping = form.delivery === 'express' ? 199 : subtotal >= 2000 ? 0 : 99;
+  // Standard shipping follows the server's rule; express is a frontend-only tier.
+  const standardShip = ship.freeShippingEnabled && subtotal >= ship.freeThreshold ? 0 : ship.flatRate;
+  const shipping = form.delivery === 'express' ? 199 : standardShip;
   const total = subtotal + shipping;
 
   const update = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1));
   const back = () => setStep((s) => Math.max(0, s - 1));
 
-  const placeOrder = () => {
-    toast('Order placed (demo — backend offline)');
-    clear();
-    setTimeout(() => navigate('/'), 800);
+  const placeOrder = async () => {
+    setResult(null);
+    setPlacing(true);
+    const shippingAddress = {
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
+      address: [form.line1, form.line2].filter(Boolean).join(', '),
+      city: form.city,
+      state: form.state,
+      pincode: form.pincode,
+    };
+    try {
+      const res = await submitOrder({ items, shippingAddress, paymentMethod: 'razorpay' });
+
+      if (res.ok) {
+        toast('Order placed — thank you!');
+        clear();
+        setTimeout(() => navigate('/'), 900);
+        return;
+      }
+
+      const msg = res.data?.message || `Server responded ${res.status}`;
+      // The backend validates the cart, then requires a verified Razorpay payment.
+      // Hitting that is the expected stopping point until test keys are added.
+      if (res.status === 400 && /payment/i.test(msg)) {
+        setResult({
+          kind: 'needs-payment',
+          message:
+            'Your cart was validated by the live server. Completing the order needs ' +
+            'Razorpay — add RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET (test mode) to backend/.env to enable real checkout.',
+        });
+      } else {
+        setResult({ kind: 'error', message: msg });
+      }
+    } catch {
+      // Network/timeout — backend not reachable.
+      setResult({
+        kind: 'error',
+        message: 'Could not reach the server. Is the backend running (npm run dev:memory)?',
+      });
+    } finally {
+      setPlacing(false);
+    }
   };
 
   return (
@@ -59,7 +113,7 @@ export default function Checkout() {
       <PageHeader
         eyebrow="Checkout"
         title="Final details."
-        lead="Four quick steps and you're done. Nothing is sent anywhere — backend is offline."
+        lead="Four quick steps. Your cart is priced and validated by the live server; the final payment step uses Razorpay."
       />
 
       <section className="mp-section" style={{ padding: 'var(--sp-8) 0 var(--sp-11)' }}>
@@ -93,8 +147,8 @@ export default function Checkout() {
                 <DeliveryOption
                   value="standard"
                   label="Standard"
-                  sub="4–7 business days · Free over ₹2,000"
-                  price={subtotal >= 2000 ? 'Free' : formatPrice(99)}
+                  sub={`4–7 business days · Free over ${formatPrice(ship.freeThreshold)}`}
+                  price={standardShip === 0 ? 'Free' : formatPrice(standardShip)}
                   selected={form.delivery}
                   onSelect={(v) => setForm((f) => ({ ...f, delivery: v }))}
                 />
@@ -112,8 +166,8 @@ export default function Checkout() {
             {step === 3 && (
               <Panel title="Payment">
                 <p style={{ color: 'var(--fg-muted)' }}>
-                  Payment happens through Razorpay — UPI, cards, netbanking. Click below to simulate placing the
-                  order (backend is offline, so nothing is actually charged).
+                  Payment happens through Razorpay — UPI, cards, netbanking. Placing the order sends your
+                  cart to the live server, which prices and validates it before payment.
                 </p>
                 <div
                   style={{
@@ -138,11 +192,35 @@ export default function Checkout() {
                     </span>
                   ))}
                 </div>
+
+                {result && (
+                  <div
+                    role="status"
+                    style={{
+                      marginTop: 'var(--sp-4)',
+                      padding: 'var(--sp-4)',
+                      borderRadius: '2px',
+                      border: '1px solid',
+                      borderColor: result.kind === 'needs-payment' ? 'var(--accent)' : 'var(--border-strong)',
+                      background: result.kind === 'needs-payment' ? 'rgba(241, 90, 36, 0.08)' : 'transparent',
+                      color: 'var(--fg-muted)',
+                      fontSize: 'var(--fs-body)',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {result.kind === 'needs-payment' && (
+                      <div className="caption" style={{ color: 'var(--accent)', marginBottom: 'var(--sp-2)' }}>
+                        ✓ Server validated your cart
+                      </div>
+                    )}
+                    {result.message}
+                  </div>
+                )}
               </Panel>
             )}
 
             <div style={{ display: 'flex', gap: 'var(--sp-3)', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-              <button className="btn btn-ghost" onClick={back} disabled={step === 0} style={{ opacity: step === 0 ? 0.4 : 1 }}>
+              <button className="btn btn-ghost" onClick={back} disabled={step === 0 || placing} style={{ opacity: step === 0 ? 0.4 : 1 }}>
                 ← Back
               </button>
               {step < STEPS.length - 1 ? (
@@ -150,8 +228,9 @@ export default function Checkout() {
                   Continue to {STEPS[step + 1]} <ArrowUpRight size={18} strokeWidth={1.5} />
                 </button>
               ) : (
-                <button className="btn btn-primary" onClick={placeOrder}>
-                  Place order · {formatPrice(total)} <ArrowUpRight size={18} strokeWidth={1.5} />
+                <button className="btn btn-primary" onClick={placeOrder} disabled={placing} style={{ opacity: placing ? 0.6 : 1 }}>
+                  {placing ? 'Placing…' : `Place order · ${formatPrice(total)}`}
+                  {!placing && <ArrowUpRight size={18} strokeWidth={1.5} />}
                 </button>
               )}
             </div>
