@@ -5,6 +5,8 @@ import { X, Send } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { products } from '../../data/mock.js';
 import { formatPrice } from '../../lib/format.js';
+import { askMotoBuddy } from '../../data/catalog.js';
+import { hasApi } from '../../lib/api.js';
 import MotoBuddyAvatar from './MotoBuddyAvatar.jsx';
 
 const GREETING = {
@@ -48,23 +50,44 @@ export default function MotoBuddy() {
   const [messages, setMessages] = useState([GREETING]);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
+  const [sessionId, setSessionId] = useState(null);
   const scrollRef = useRef(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, thinking]);
 
-  const send = () => {
+  const send = async () => {
     const text = draft.trim();
     if (!text) return;
     setMessages((m) => [...m, { role: 'user', text }]);
     setDraft('');
     setThinking(true);
-    setTimeout(() => {
-      const reply = fakeReply(text);
-      setMessages((m) => [...m, { role: 'assistant', ...reply }]);
-      setThinking(false);
-    }, 650);
+
+    // No API configured → local demo stand-in.
+    if (!hasApi) {
+      setTimeout(() => {
+        setMessages((m) => [...m, { role: 'assistant', ...fakeReply(text) }]);
+        setThinking(false);
+      }, 500);
+      return;
+    }
+
+    // Live tool-calling agent (POST /api/ai/chat), with graceful degradation.
+    const res = await askMotoBuddy(text, sessionId);
+    if (res.sessionId) setSessionId(res.sessionId);
+    let reply;
+    if (res.ok) {
+      reply = { text: res.reply || "Here's what I found:", products: res.products };
+    } else if (res.status === 503) {
+      reply = { text: "MotoBuddy isn't switched on yet — the store's AI still needs its provider key. Browse the store meanwhile and I'll help once I'm live." };
+    } else if (res.status === 429) {
+      reply = { text: "I'm getting a lot of requests right now — give me a few seconds and try again." };
+    } else {
+      reply = { text: "I'm having trouble reaching my brain right now. Please try again in a moment, or browse the store directly." };
+    }
+    setMessages((m) => [...m, { role: 'assistant', ...reply }]);
+    setThinking(false);
   };
 
   const onKey = (e) => {
@@ -153,7 +176,7 @@ export default function MotoBuddy() {
                 </div>
                 <div>
                   <div style={{ fontWeight: 500, letterSpacing: 'var(--tr-heading)' }}>MotoBuddy</div>
-                  <div className="micro" style={{ color: 'var(--fg-dim)' }}>Demo mode · backend offline</div>
+                  <div className="micro" style={{ color: 'var(--fg-dim)' }}>{hasApi ? 'Grounded in live stock' : 'Demo mode'}</div>
                 </div>
               </div>
               <button onClick={() => setOpen(false)} aria-label="Close" style={{ color: 'var(--fg-muted)' }}>
