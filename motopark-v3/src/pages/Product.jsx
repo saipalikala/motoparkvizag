@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Heart, ShieldCheck, Truck } from 'lucide-react';
 import Reveal from '../components/motion/Reveal.jsx';
 import ProductCard from '../components/commerce/ProductCard.jsx';
-import { products } from '../data/mock.js';
+import { products as initialProducts } from '../data/mock.js';
+import { getProducts } from '../data/catalog.js';
 import { formatPrice } from '../lib/format.js';
 import { useCart } from '../contexts/CartContext.jsx';
 import { useWishlist } from '../contexts/WishlistContext.jsx';
@@ -13,11 +14,32 @@ const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 
 export default function Product() {
   const { id } = useParams();
-  const product = products.find((p) => p.id === id);
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const toast = useToast();
   const [size, setSize] = useState('M');
+
+  // Load the catalog from the API (falls back to mock). `null` = still loading,
+  // so we can hold the 404 until the data is actually in.
+  const [list, setList] = useState(null);
+  useEffect(() => {
+    let on = true;
+    getProducts().then((l) => on && setList(l));
+    return () => { on = false; };
+  }, []);
+
+  const source = list ?? initialProducts;
+  const product = source.find((p) => String(p.id) === String(id));
+
+  if (list === null && !product) {
+    return (
+      <section className="mp-section mp-page-hero">
+        <div className="container" style={{ padding: 'var(--sp-10) 0', color: 'var(--fg-muted)' }}>
+          Loading…
+        </div>
+      </section>
+    );
+  }
 
   if (!product) {
     return (
@@ -35,7 +57,7 @@ export default function Product() {
     );
   }
 
-  const related = products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 3);
+  const related = source.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 3);
   const liked = has(product.id);
 
   const onAdd = () => {

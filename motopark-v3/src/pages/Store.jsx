@@ -1,8 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import PageHeader from '../components/layout/PageHeader.jsx';
 import ProductCard from '../components/commerce/ProductCard.jsx';
 import Reveal from '../components/motion/Reveal.jsx';
-import { products, categories, brands } from '../data/mock.js';
+import { products as initialProducts } from '../data/mock.js';
+import { getProducts, categories, brands } from '../data/catalog.js';
 
 const sortOptions = [
   { value: 'featured', label: 'Featured' },
@@ -15,6 +16,15 @@ export default function Store() {
   const [cats, setCats] = useState(new Set());
   const [bnds, setBnds] = useState(new Set());
   const [sort, setSort] = useState('featured');
+
+  // Paint instantly with the bundled catalog, then swap in live API data.
+  // getProducts() returns this same mock list if the backend is unreachable.
+  const [products, setProducts] = useState(initialProducts);
+  useEffect(() => {
+    let on = true;
+    getProducts().then((p) => on && setProducts(p));
+    return () => { on = false; };
+  }, []);
 
   const toggle = (set, key, setter) => {
     const copy = new Set(set);
@@ -30,7 +40,7 @@ export default function Store() {
     if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
     if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     return list;
-  }, [cats, bnds, sort]);
+  }, [products, cats, bnds, sort]);
 
   return (
     <>
