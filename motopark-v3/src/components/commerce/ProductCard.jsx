@@ -38,6 +38,7 @@ export default function ProductCard({ product, compact = false }) {
           src={product.image}
           alt={product.name}
           loading="lazy"
+          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/products/placeholder.svg'; }}
           style={{
             width: '100%',
             height: '100%',

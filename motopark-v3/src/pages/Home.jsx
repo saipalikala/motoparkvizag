@@ -461,7 +461,12 @@ export default function Home() {
                         }}
                       >
                         <div style={{ width: 40, height: 40, overflow: 'hidden', background: 'var(--bg-elev)' }}>
-                          <img src={p.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          <img
+                            src={p.image}
+                            alt=""
+                            onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/products/placeholder.svg'; }}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
                         </div>
                         <div style={{ minWidth: 0 }}>
                           <div className="micro" style={{ color: 'var(--fg-dim)' }}>{p.brand}</div>
@@ -521,42 +526,57 @@ export default function Home() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                borderTop: '1px solid var(--border)',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                gap: 'var(--sp-3)',
               }}
             >
-              {brands.map((b) => (
-                <Link
-                  key={b.slug}
-                  to={`/brand/${b.slug}`}
-                  title={b.name}
-                  aria-label={b.name}
-                  style={{
-                    padding: 'var(--sp-7) var(--sp-4)',
-                    borderBottom: '1px solid var(--border)',
-                    borderRight: '1px solid var(--border)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minHeight: 120,
-                  }}
-                >
-                  <img
-                    src={b.logo}
-                    alt={b.name}
-                    loading="lazy"
+              {brands.map((b) => {
+                const isDark = b.tone === 'dark';
+                return (
+                  <Link
+                    key={b.slug}
+                    to={`/brand/${b.slug}`}
+                    title={b.name}
+                    aria-label={b.name}
                     style={{
-                      maxHeight: 48,
-                      maxWidth: '100%',
-                      objectFit: 'contain',
-                      filter: 'grayscale(1) brightness(1.4) opacity(0.65)',
-                      transition: 'filter var(--dur-med) var(--ease-out)',
+                      padding: 'var(--sp-5) var(--sp-4)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minHeight: 112,
+                      borderRadius: 8,
+                      background: isDark ? '#17140f' : 'var(--bg-elev)',
+                      border: isDark
+                        ? '1px solid rgba(250, 248, 244, 0.1)'
+                        : '1px solid var(--border)',
+                      transition: 'transform var(--dur-med) var(--ease-out)',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.filter = 'grayscale(0) brightness(1) opacity(1)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.filter = 'grayscale(1) brightness(1.4) opacity(0.65)')}
-                  />
-                </Link>
-              ))}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      const img = e.currentTarget.querySelector('img');
+                      if (img) img.style.filter = 'none';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      const img = e.currentTarget.querySelector('img');
+                      if (img) img.style.filter = 'grayscale(0.35) opacity(0.82)';
+                    }}
+                  >
+                    <img
+                      src={b.logo}
+                      alt={b.name}
+                      loading="lazy"
+                      style={{
+                        maxHeight: 42,
+                        maxWidth: '78%',
+                        objectFit: 'contain',
+                        filter: 'grayscale(0.35) opacity(0.82)',
+                        transition: 'filter var(--dur-med) var(--ease-out)',
+                      }}
+                    />
+                  </Link>
+                );
+              })}
             </div>
           </Reveal>
         </div>

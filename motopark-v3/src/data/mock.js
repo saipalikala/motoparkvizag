@@ -17,8 +17,7 @@ export const categories = [
     tagline: 'Protection you forget you\u2019re wearing.',
     description:
       'Textile and mesh jackets, abrasion-rated denim, waterproof outer shells — built for Indian weather, not European catalogues.',
-    image:
-      'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=1600&q=80&auto=format&fit=crop',
+    image: '/products/jacket.jpg',
   },
   {
     slug: 'luggage',
@@ -26,8 +25,7 @@ export const categories = [
     tagline: 'Pack like you planned it.',
     description:
       'SHAD top boxes, Viaterra tail bags, tank bags, saddle stays. For the weekend run and the thousand-kilometre chase.',
-    image:
-      'https://images.unsplash.com/photo-1609630875171-b1321377ee65?w=1600&q=80&auto=format&fit=crop',
+    image: '/products/topbox.jpg',
   },
 ];
 
@@ -42,15 +40,18 @@ export const featuredProduct = {
   badges: ['NEW DROP', 'ISI'],
 };
 
+/* tone: 'dark' marks logos whose artwork is light-on-dark (or has a dark
+   baked-in background), so their card gets a dark backdrop. The rest sit on
+   a light card. Keeps the logo wall uniform on the light theme. */
 export const brands = [
-  { slug: 'axor', name: 'Axor', logo: '/brands/Axor.png' },
-  { slug: 'smk', name: 'SMK', logo: '/brands/SMK.png' },
-  { slug: 'viaterra', name: 'Viaterra', logo: '/brands/VIATERRA.png' },
-  { slug: 'shad', name: 'SHAD', logo: '/brands/shad.png' },
-  { slug: 'mototorque', name: 'MotoTorque', logo: '/brands/MotoTorque.png' },
-  { slug: 'red-rooster', name: 'Red Rooster', logo: '/brands/REDROOSTER.jpg' },
-  { slug: 'ngk', name: 'NGK', logo: '/brands/NGK.png' },
-  { slug: 'kodra', name: 'Kodra', logo: '/brands/Kodra.png' },
+  { slug: 'axor', name: 'Axor', logo: '/brands/Axor.png', tone: 'dark' },
+  { slug: 'smk', name: 'SMK', logo: '/brands/SMK.png', tone: 'light' },
+  { slug: 'viaterra', name: 'Viaterra', logo: '/brands/VIATERRA.png', tone: 'dark' },
+  { slug: 'shad', name: 'SHAD', logo: '/brands/shad.png', tone: 'dark' },
+  { slug: 'mototorque', name: 'MotoTorque', logo: '/brands/MotoTorque.png', tone: 'light' },
+  { slug: 'red-rooster', name: 'Red Rooster', logo: '/brands/REDROOSTER.jpg', tone: 'light' },
+  { slug: 'ngk', name: 'NGK', logo: '/brands/NGK.png', tone: 'light' },
+  { slug: 'kodra', name: 'Kodra', logo: '/brands/Kodra.png', tone: 'dark' },
 ];
 
 export const products = [
@@ -115,8 +116,7 @@ export const products = [
     subtitle: 'Summer mesh riding jacket',
     price: 7999,
     priceStrike: 8999,
-    image:
-      'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=1200&q=80&auto=format&fit=crop',
+    image: '/products/jacket.jpg',
     badges: ['SUMMER'],
   },
   {
@@ -127,8 +127,7 @@ export const products = [
     name: 'SH48',
     subtitle: '48L top box',
     price: 11299,
-    image:
-      'https://images.unsplash.com/photo-1609630875171-b1321377ee65?w=1200&q=80&auto=format&fit=crop',
+    image: '/products/topbox.jpg',
   },
   {
     id: 'viaterra-claw-tank',
@@ -138,7 +137,6 @@ export const products = [
     name: 'Claw Tank Bag',
     subtitle: 'Magnetic tank bag',
     price: 4299,
-    image:
-      'https://images.unsplash.com/photo-1600783486111-9dbd8f0e7f5f?w=1200&q=80&auto=format&fit=crop',
+    image: '/products/tankbag.jpg',
   },
 ];
