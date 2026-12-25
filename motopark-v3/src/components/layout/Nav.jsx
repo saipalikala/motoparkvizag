@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ShoppingBag, User, Search, Menu, X, Heart } from 'lucide-react';
+import { ShoppingBag, User, Search, Menu, X, Heart, Sun, Moon } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import SearchOverlay from '../commerce/SearchOverlay.jsx';
 import { useCart } from '../../contexts/CartContext.jsx';
 import { useWishlist } from '../../contexts/WishlistContext.jsx';
 import { useAuth } from '../../contexts/AuthContext.jsx';
+import { useTheme } from '../../hooks/useTheme.js';
 
 const items = [
   { to: '/store', label: 'Shop' },
@@ -27,6 +28,7 @@ export default function Nav() {
   const { count: cartCount } = useCart();
   const { count: wishCount } = useWishlist();
   const { isSignedIn } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
   const location = useLocation();
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function Nav() {
           zIndex: 50,
           padding: 'var(--sp-4) var(--gutter)',
           backdropFilter: scrolled ? 'blur(10px)' : 'none',
-          background: scrolled ? 'rgba(244, 240, 233, 0.86)' : 'transparent',
+          background: scrolled ? 'rgba(var(--scrim-rgb), 0.86)' : 'transparent',
           borderBottom: scrolled ? '1px solid var(--border)' : '1px solid transparent',
           color: scrolled ? 'var(--fg)' : 'var(--on-dark)',
           transition: 'all var(--dur-med) var(--ease-out)',
@@ -104,6 +106,14 @@ export default function Nav() {
           <div style={{ display: 'flex', gap: 'var(--sp-4)', alignItems: 'center' }}>
             <button aria-label="Search" title="Search" onClick={() => setSearchOpen(true)}>
               <Search size={18} strokeWidth={1.5} />
+            </button>
+
+            <button
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <Sun size={18} strokeWidth={1.5} /> : <Moon size={18} strokeWidth={1.5} />}
             </button>
 
             <Link
@@ -202,7 +212,7 @@ function MobileMenu({ open, onClose }) {
             position: 'fixed',
             inset: 0,
             zIndex: 60,
-            background: 'rgba(244, 240, 233, 0.97)',
+            background: 'rgba(var(--scrim-rgb), 0.97)',
             backdropFilter: 'blur(20px)',
             display: 'flex',
             flexDirection: 'column',

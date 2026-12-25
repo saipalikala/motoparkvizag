@@ -2,7 +2,7 @@
    See ../../DESIGN_SYSTEM.md for rationale. */
 
 :root {
-  /* ---- Palette — "Turnover" warm light theme ---- */
+  /* ---- Palette — "Turnover" warm light theme (default) ---- */
   --bg: #f4f0e9;          /* warm off-white page */
   --bg-elev: #ffffff;     /* cards / elevated surfaces */
   --fg: #17140f;          /* warm near-black ink */
@@ -13,6 +13,23 @@
   --accent-tint: rgba(241, 90, 36, 0.08);
   --border: rgba(23, 20, 15, 0.1);
   --border-strong: rgba(23, 20, 15, 0.18);
+
+  /* Blur-surface scrim (nav bar, mobile menu, search overlay). Composed as
+     rgba(var(--scrim-rgb), <alpha>) so each use keeps its own alpha. */
+  --scrim-rgb: 244, 240, 233;
+
+  /* Muse AI panel gradient (see MuseAbstract) */
+  --muse-base: #f0e9dd;
+  --muse-glow-1: rgba(241, 90, 36, 0.55);
+  --muse-glow-2: rgba(255, 168, 92, 0.6);
+  --muse-glow-3: rgba(241, 90, 36, 0.28);
+  --muse-drift: rgba(241, 90, 36, 0.28);
+  --muse-grid: rgba(23, 20, 15, 0.5);
+  --muse-vignette: rgba(23, 20, 15, 0.12);
+
+  /* Brand-wall logo cards — fixed per logo tone, independent of page theme. */
+  --brand-card-light: #ffffff;
+  --brand-card-dark: #17140f;
 
   /* Fixed light tones for content that sits on dark photos/islands
      (hero scrim, closing scrim) — do NOT flip with the theme. */
@@ -77,6 +94,34 @@
   --font-display: 'General Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display-alt: 'Sakana', 'General Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* ---- Dark theme — the previous Snapa dark palette ---- */
+:root[data-theme="dark"] {
+  --bg: #0a0e12;
+  --bg-elev: #11161c;
+  --fg: #faf9f6;
+  --fg-muted: rgba(250, 249, 246, 0.6);
+  --fg-dim: rgba(250, 249, 246, 0.35);
+  --accent: #ff4b1f;
+  --accent-dim: rgba(255, 75, 31, 0.35);
+  --accent-tint: rgba(255, 75, 31, 0.08);
+  --border: rgba(250, 249, 246, 0.08);
+  --border-strong: rgba(250, 249, 246, 0.16);
+
+  --scrim-rgb: 10, 14, 18;
+
+  --muse-base: #0a0e12;
+  --muse-glow-1: rgba(255, 75, 31, 0.55);
+  --muse-glow-2: rgba(80, 120, 255, 0.42);
+  --muse-glow-3: rgba(185, 80, 255, 0.30);
+  --muse-drift: rgba(255, 75, 31, 0.28);
+  --muse-grid: rgba(255, 255, 255, 0.5);
+  --muse-vignette: rgba(10, 14, 18, 0.5);
+
+  --shadow-lg: 0 40px 80px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.4);
+  /* --on-dark* and --brand-card-* stay fixed (defined on :root). */
 }
 
 @media (prefers-reduced-motion: reduce) {

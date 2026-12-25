@@ -592,10 +592,10 @@ export default function Home() {
                       justifyContent: 'center',
                       minHeight: 112,
                       borderRadius: 8,
-                      background: isDark ? '#17140f' : 'var(--bg-elev)',
+                      background: isDark ? 'var(--brand-card-dark)' : 'var(--brand-card-light)',
                       border: isDark
                         ? '1px solid rgba(250, 248, 244, 0.1)'
-                        : '1px solid var(--border)',
+                        : '1px solid rgba(23, 20, 15, 0.1)',
                       transition: 'transform var(--dur-med) var(--ease-out)',
                     }}
                     onMouseEnter={(e) => {

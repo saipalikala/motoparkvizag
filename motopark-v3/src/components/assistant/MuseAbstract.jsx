@@ -16,10 +16,10 @@ export default function MuseAbstract({ height = 480 }) {
         borderRadius: 4,
         border: '1px solid var(--border)',
         background:
-          'radial-gradient(60% 60% at 22% 26%, rgba(241, 90, 36, 0.55), transparent 68%),' +
-          'radial-gradient(55% 62% at 84% 76%, rgba(255, 168, 92, 0.6), transparent 70%),' +
-          'radial-gradient(50% 55% at 52% 108%, rgba(241, 90, 36, 0.28), transparent 70%),' +
-          '#f0e9dd',
+          'radial-gradient(60% 60% at 22% 26%, var(--muse-glow-1), transparent 68%),' +
+          'radial-gradient(55% 62% at 84% 76%, var(--muse-glow-2), transparent 70%),' +
+          'radial-gradient(50% 55% at 52% 108%, var(--muse-glow-3), transparent 70%),' +
+          'var(--muse-base)',
       }}
     >
       {/* subtle drift — transform only (compositor, no repaint) */}
@@ -28,7 +28,7 @@ export default function MuseAbstract({ height = 480 }) {
           position: 'absolute',
           inset: '-20%',
           background:
-            'radial-gradient(40% 40% at 50% 50%, rgba(255, 75, 31, 0.28), transparent 70%)',
+            'radial-gradient(40% 40% at 50% 50%, var(--muse-drift), transparent 70%)',
           animation: 'mp-muse-drift 14s ease-in-out infinite',
           willChange: 'transform',
         }}
@@ -41,8 +41,8 @@ export default function MuseAbstract({ height = 480 }) {
           inset: 0,
           opacity: 0.12,
           backgroundImage:
-            'linear-gradient(rgba(23,20,15,0.5) 1px, transparent 1px),' +
-            'linear-gradient(90deg, rgba(23,20,15,0.5) 1px, transparent 1px)',
+            'linear-gradient(var(--muse-grid) 1px, transparent 1px),' +
+            'linear-gradient(90deg, var(--muse-grid) 1px, transparent 1px)',
           backgroundSize: '40px 40px',
           WebkitMaskImage: 'radial-gradient(ellipse at center, black 35%, transparent 85%)',
           maskImage: 'radial-gradient(ellipse at center, black 35%, transparent 85%)',
@@ -54,7 +54,7 @@ export default function MuseAbstract({ height = 480 }) {
         style={{
           position: 'absolute',
           inset: 0,
-          background: 'radial-gradient(ellipse at center, transparent 55%, rgba(23, 20, 15, 0.12) 100%)',
+          background: 'radial-gradient(ellipse at center, transparent 55%, var(--muse-vignette) 100%)',
         }}
       />
 
